@@ -30,7 +30,12 @@ test("the committed extract holds exactly the enabled templates, in the allow-li
   assert.deepEqual([...extractedTemplates().keys()], [...INSTANTIABLE_IDTA_TEMPLATES]);
 });
 
-test("the committed extract is what idta:extract produces from the vendored templates", { skip: !existsSync(new URL("../../frontend/submodel-templates/inventory.json", import.meta.url)) && "frontend/submodel-templates not downloaded" }, () => {
+// inventory.json is committed but the template files it indexes are downloaded (refresh.sh), so a
+// fresh clone has the index without the templates: check for the files the extract reads.
+const TEMPLATE_LIBRARY = new URL("../../frontend/submodel-templates/", import.meta.url);
+const templatesDownloaded = (JSON.parse(readFileSync(EXTRACT_FILE, "utf8")).templates as { source: string }[]).every(({ source }) => existsSync(new URL(source, TEMPLATE_LIBRARY)));
+
+test("the committed extract is what idta:extract produces from the vendored templates", { skip: !templatesDownloaded && "frontend/submodel-templates not downloaded (run its refresh.sh)" }, () => {
   assert.equal(readFileSync(EXTRACT_FILE, "utf8"), render(extract().templates), "run `npm run idta:extract -w backend` and commit the result");
 });
 
