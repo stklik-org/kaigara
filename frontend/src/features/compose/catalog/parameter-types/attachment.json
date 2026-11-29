@@ -1,0 +1,38 @@
+{
+  "id": "attachment",
+  "title": "Attachment",
+  "appliesTo": [
+    "submodel"
+  ],
+  "default": "upload-payload",
+  "description": "File bytes uploaded to …/{idShortPath}/attachment.",
+  "strategies": [
+    {
+      "id": "upload-payload",
+      "label": "Upload payload",
+      "hint": "Uploads real files from Kaigara's sample set — PNGs from 64 KB to 10 MB at different resolutions and dpi, PDFs from 0.5 MB to 20 MB. Each file is exactly the size it says and does not compress. Select several to have one chosen at random per request.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "title": "Files",
+            "default": [
+              "pdf-1mb"
+            ],
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "x-options-from": "attachment-samples"
+            },
+            "description": "One is chosen at random for each request. The list is ATTACHMENT_SAMPLES in shared-types; the files are generated into backend/payloads/attachments/."
+          }
+        }
+      },
+      "sample": "PDF · 1MB"
+    }
+  ]
+}

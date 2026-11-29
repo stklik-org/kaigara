@@ -1,0 +1,169 @@
+{
+  "id": "overload",
+  "name": "Overload & read-after-delete (screencast fixture)",
+  "description": "Not a benchmark: a screencast fixture. A 2,000 req/s burst at 0:15 saturates a local BaSyx — requests time out (no response) for the rest of the run, and the deletes at 0:30 may time out too, leaving AAS-overload-* shells to clean up. Run it only against a throwaway server.",
+  "phases": {
+    "preparation": [],
+    "preconditions": [],
+    "method": {
+      "totalDurationSeconds": 60,
+      "tracks": [
+        {
+          "id": "lifecycle",
+          "label": "Lifecycle",
+          "color": "#2977d6",
+          "loads": [
+            {
+              "id": "create",
+              "startSeconds": 0,
+              "durationSeconds": 0,
+              "shape": {
+                "kind": "individual",
+                "requestCount": 20
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "create-shell",
+                    "operation": "create",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "shell"
+                    },
+                    "templateId": "create-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "sequence",
+                        "config": {
+                          "format": "AAS-overload-<Num>"
+                        }
+                      },
+                      "payload": {
+                        "strategy": "standard",
+                        "config": {
+                          "thumbnail": false,
+                          "thumbnailSource": "existing",
+                          "derivedFrom": false,
+                          "derivedFromSource": "existing",
+                          "submodels": false,
+                          "submodelsSource": "existing",
+                          "submodelsMin": 1,
+                          "submodelsMax": 3
+                        }
+                      }
+                    },
+                    "mintId": {
+                      "format": "AAS-overload-<Num>"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "delete",
+              "startSeconds": 30,
+              "durationSeconds": 0,
+              "shape": {
+                "kind": "individual",
+                "requestCount": 20
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "delete-shell",
+                    "operation": "delete",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "delete-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "readers",
+          "label": "Readers",
+          "color": "#1ba775",
+          "loads": [
+            {
+              "id": "read",
+              "startSeconds": 5,
+              "durationSeconds": 50,
+              "shape": {
+                "kind": "constant",
+                "ratePerSec": 40
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "read-shell",
+                    "operation": "read",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "read-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "burst",
+          "label": "Overload burst",
+          "color": "#e34b4a",
+          "loads": [
+            {
+              "id": "overload",
+              "startSeconds": 15,
+              "durationSeconds": 0,
+              "shape": {
+                "kind": "spike",
+                "magnitudeRatePerSec": 2000
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "list-shells",
+                    "operation": "query",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "list-shells",
+                    "bindings": {}
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "postconditions": [],
+    "cleanup": []
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "id": "payload-template",
+  "title": "Payload",
+  "appliesTo": [
+    "aas",
+    "submodel"
+  ],
+  "default": "idta-template",
+  "description": "The body a create or replace sends.",
+  "strategies": [
+    {
+      "id": "idta-template",
+      "label": "IDTA template",
+      "hint": "A real instance of a published IDTA submodel template, built per request from the template itself — its structure, semanticIds and value types, its cardinalities, and its own example values; only elements the template leaves empty get a value of the right type. Select several to have one chosen at random per request.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "families"
+        ],
+        "properties": {
+          "families": {
+            "type": "array",
+            "title": "Templates",
+            "default": [
+              "Digital nameplate"
+            ],
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "x-options-from": "instantiable-idta-templates"
+            },
+            "description": "One is chosen at random for each request. Only the templates the engine can instantiate are listed (INSTANTIABLE_IDTA_TEMPLATES in shared-types)."
+          },
+          "variation": {
+            "type": "string",
+            "title": "Variation",
+            "enum": [
+              "identifiers only",
+              "realistic",
+              "maximal"
+            ],
+            "default": "realistic",
+            "description": "identifiers only: the same instance every time, only id/idShort change, repeatable elements once. realistic: the template's examples kept, empty values vary, repeatable elements 1–3 times. maximal: as realistic, repeatable elements 3 times."
+          },
+          "optionalElements": {
+            "type": "string",
+            "title": "Optional elements",
+            "enum": [
+              "omit all",
+              "as sampled",
+              "include all"
+            ],
+            "default": "as sampled",
+            "description": "Elements the template marks ZeroToOne/ZeroToMany: left out, each in or out at random per request, or always present."
+          }
+        }
+      },
+      "sample": "Digital nameplate instance"
+    },
+    {
+      "id": "minimal",
+      "label": "Empty",
+      "hint": "The bare entity the specification accepts and nothing more — a shell's id, idShort and assetInformation; a submodel's id, idShort, kind and semanticId with no elements. Measures request handling, not serialisation.",
+      "schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "sample": "bare entity, no elements · ≈200–300 B"
+    },
+    {
+      "id": "standard",
+      "label": "Standard",
+      "hint": "A realistic shell: idShort, category, a displayName and description in English and German, and assetKind Instance — extended by each part ticked below. \"Existing\" parts are fetched from the target before the load starts (references also count what this run created earlier); if there are none, the run warns and sends the shell without that part. \"Non-existing\" ones point at nothing, on purpose. Shells only.",
+      "schema": {
+        "type": "object",
+        "x-layout": "stack",
+        "properties": {
+          "thumbnail": {
+            "type": "boolean",
+            "title": "Thumbnail (assetInformation.defaultThumbnail)",
+            "default": false
+          },
+          "thumbnailSource": {
+            "type": "string",
+            "title": "Thumbnail",
+            "enum": [
+              "existing",
+              "non-existing"
+            ],
+            "default": "existing",
+            "x-show-when": {
+              "field": "thumbnail",
+              "equals": true
+            }
+          },
+          "derivedFrom": {
+            "type": "boolean",
+            "title": "derivedFrom (another shell)",
+            "default": false
+          },
+          "derivedFromSource": {
+            "type": "string",
+            "title": "derivedFrom shell",
+            "enum": [
+              "existing",
+              "non-existing"
+            ],
+            "default": "existing",
+            "x-show-when": {
+              "field": "derivedFrom",
+              "equals": true
+            }
+          },
+          "submodels": {
+            "type": "boolean",
+            "title": "Submodel references",
+            "default": false
+          },
+          "submodelsSource": {
+            "type": "string",
+            "title": "Submodels",
+            "enum": [
+              "existing",
+              "non-existing"
+            ],
+            "default": "existing",
+            "x-show-when": {
+              "field": "submodels",
+              "equals": true
+            }
+          },
+          "submodelsMin": {
+            "type": "integer",
+            "title": "Submodels (min)",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 100,
+            "x-show-when": {
+              "field": "submodels",
+              "equals": true
+            }
+          },
+          "submodelsMax": {
+            "type": "integer",
+            "title": "Submodels (max)",
+            "default": 3,
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Drawn per shell, inclusive.",
+            "x-show-when": {
+              "field": "submodels",
+              "equals": true
+            }
+          }
+        }
+      },
+      "sample": "{ id, idShort, category, displayName×2, description×2, assetInformation } · ≈600–700 B"
+    },
+    {
+      "id": "size-target",
+      "label": "Size target",
+      "hint": "Padded to the target size — exactly, from about 350 B up (below that, the bare entity is all there is). A submodel gets randomized elements of every kind — Properties, multi-language texts, Ranges, Files, nested collections — more and longer ones as the size grows; a shell pads its description.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "title": "Target bytes",
+            "default": 4096,
+            "minimum": 128,
+            "maximum": 10485760
+          }
+        }
+      },
+      "sample": "4 096 B"
+    },
+    {
+      "id": "custom-json",
+      "label": "Custom JSON",
+      "schema": {
+        "type": "object",
+        "required": [
+          "json"
+        ],
+        "properties": {
+          "json": {
+            "type": "string",
+            "title": "Body",
+            "format": "textarea",
+            "default": "{\n  \"modelType\": \"Submodel\"\n}"
+          }
+        }
+      },
+      "sample": "hand-written"
+    }
+  ]
+}

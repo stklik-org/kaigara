@@ -1,0 +1,314 @@
+{
+  "sections": [
+    {
+      "id": "connect",
+      "title": "Connect",
+      "blurb": "Tell Kaigara which AAS servers you might benchmark, and check they speak the standard."
+    },
+    {
+      "id": "load",
+      "title": "Load",
+      "blurb": "Get a scenario onto the canvas: from the library, a file, a previous run — or a plain-language description."
+    },
+    {
+      "id": "compose",
+      "title": "Compose",
+      "blurb": "Shape the load: tracks, loads, shapes, request mixes — visually or as the JSON that runs."
+    },
+    {
+      "id": "run",
+      "title": "Run",
+      "blurb": "Compile to k6, execute against the active server, and watch the results stream in."
+    },
+    {
+      "id": "analyze",
+      "title": "Analyze",
+      "blurb": "Turn a run's complete request record into a report — and narrow it to any load."
+    }
+  ],
+  "walkthrough": {
+    "id": "W",
+    "slug": "KaigaraInTwoMinutes",
+    "title": "Kaigara in two minutes",
+    "description": "Test a BaSyx connection, open the Lifecycle showcase, reshape its loads, run it live against the server, inspect a literal PUT, and narrow the analysis to the updates.",
+    "name": "W-Walkthrough-KaigaraInTwoMinutes",
+    "duration": 100
+  },
+  "clips": [
+    {
+      "id": "A1",
+      "slug": "AddAndTestConnection",
+      "section": "connect",
+      "title": "Add a server connection and test it",
+      "description": "Add a BaSyx AAS environment, run the standards-only probe (GET /description), see the advertised conformance profiles, and make it the active target.",
+      "needsKey": false,
+      "name": "A1-Connect-AddAndTestConnection",
+      "recorded": true,
+      "duration": 25
+    },
+    {
+      "id": "A2",
+      "slug": "AuthHeadersOAuthAndFailures",
+      "section": "connect",
+      "title": "Auth headers, OAuth2 and failure states",
+      "description": "Masked auth headers, OAuth2 client credentials, a registry that is reachable but advertises different profiles, and an unreachable server.",
+      "needsKey": false,
+      "name": "A2-Connect-AuthHeadersOAuthAndFailures",
+      "recorded": true,
+      "duration": 37
+    },
+    {
+      "id": "A3",
+      "slug": "SwitchActiveServer",
+      "section": "connect",
+      "title": "Switch the active server from anywhere",
+      "description": "The header's Server switch on Compose and Run — no trip back to Connect.",
+      "needsKey": false,
+      "name": "A3-Connect-SwitchActiveServer",
+      "recorded": true,
+      "duration": 17
+    },
+    {
+      "id": "B1",
+      "slug": "OpenFromLibrary",
+      "section": "load",
+      "title": "Open a scenario from the library",
+      "description": "The scenario library as cards — including a broken file shown with its exact error — and opening the Lifecycle showcase.",
+      "needsKey": false,
+      "name": "B1-Load-OpenFromLibrary",
+      "recorded": true,
+      "duration": 15
+    },
+    {
+      "id": "B2",
+      "slug": "AddAiProvider",
+      "section": "load",
+      "title": "Add an AI provider",
+      "description": "The AI provider dialog: Hugging Face, OpenAI, Anthropic and Gemini; the key stays in the browser. Check key lists the models the key may call and picks a small one.",
+      "needsKey": false,
+      "name": "B2-Load-AddAiProvider",
+      "recorded": true,
+      "duration": 25
+    },
+    {
+      "id": "B3",
+      "slug": "GenerateFromDescription",
+      "section": "load",
+      "title": "Generate a scenario from a description",
+      "description": "Plain language in, an editable scenario out.",
+      "needsKey": true,
+      "name": "B3-Load-GenerateFromDescription",
+      "recorded": true,
+      "duration": 25
+    },
+    {
+      "id": "B4",
+      "slug": "DropScenarioFile",
+      "section": "load",
+      "title": "Drop a scenario file",
+      "description": "Drop a scenario JSON file onto the Load screen and land on Compose.",
+      "needsKey": false,
+      "name": "B4-Load-DropScenarioFile",
+      "recorded": true,
+      "duration": 10
+    },
+    {
+      "id": "B5",
+      "slug": "ReopenPreviousRun",
+      "section": "load",
+      "title": "Re-open what a previous run executed",
+      "description": "Pick an archived run and get exactly the timeline it executed, as a new scenario.",
+      "needsKey": false,
+      "name": "B5-Load-ReopenPreviousRun",
+      "recorded": true,
+      "duration": 13
+    },
+    {
+      "id": "C1",
+      "slug": "ComposeTour",
+      "section": "compose",
+      "title": "A tour of the Compose screen",
+      "description": "Track canvas, load shape, request composition, request catalogue and the expected-requests overlay; zoom and scenario length.",
+      "needsKey": false,
+      "name": "C1-Compose-ComposeTour",
+      "recorded": true,
+      "duration": 30
+    },
+    {
+      "id": "C2",
+      "slug": "Tracks",
+      "section": "compose",
+      "title": "Tracks: add, rename, recolour, reorder, delete",
+      "description": "Add a track, rename it, give it a colour, drag it to the top, move it with the arrows, and delete it.",
+      "needsKey": false,
+      "name": "C2-Compose-Tracks",
+      "recorded": true,
+      "duration": 18
+    },
+    {
+      "id": "C3",
+      "slug": "Loads",
+      "section": "compose",
+      "title": "Loads: add, drag, resize, reshape, remove",
+      "description": "Drag a load along its track (5-second snap), stretch it, add one on an empty spot, cycle through all six shapes, tune its rate, delete it.",
+      "needsKey": false,
+      "name": "C3-Compose-Loads",
+      "recorded": true,
+      "duration": 33
+    },
+    {
+      "id": "C4",
+      "slug": "RequestCompositionAndCatalogue",
+      "section": "compose",
+      "title": "Request composition and the catalogue",
+      "description": "The weighted request mix, catalogue search and filters, adding a pattern, weights, the parameter dialog, authoring-only patterns, removing a request.",
+      "needsKey": false,
+      "name": "C4-Compose-RequestCompositionAndCatalogue",
+      "recorded": true,
+      "duration": 39
+    },
+    {
+      "id": "C5",
+      "slug": "VisualAndCode",
+      "section": "compose",
+      "title": "Visual and Code: one document, two views",
+      "description": "Edit the JSON directly — the timeline follows; a typo is flagged in place.",
+      "needsKey": false,
+      "name": "C5-Compose-VisualAndCode",
+      "recorded": true,
+      "duration": 23
+    },
+    {
+      "id": "C6",
+      "slug": "RenameDownloadUpload",
+      "section": "compose",
+      "title": "Rename, download and upload",
+      "description": "Rename, download as JSON, change something, upload the file back; a file that isn't a timeline is refused with the reason.",
+      "needsKey": false,
+      "name": "C6-Compose-RenameDownloadUpload",
+      "recorded": true,
+      "duration": 22
+    },
+    {
+      "id": "C7",
+      "slug": "ExchangeCapture",
+      "section": "compose",
+      "title": "Exchange capture settings",
+      "description": "Decide up front how much of each request and response a run keeps.",
+      "needsKey": false,
+      "name": "C7-Compose-ExchangeCapture",
+      "recorded": true,
+      "duration": 13
+    },
+    {
+      "id": "C8",
+      "slug": "EditWithAi",
+      "section": "compose",
+      "title": "Edit the timeline with AI",
+      "description": "One instruction, applied to the whole timeline.",
+      "needsKey": true,
+      "name": "C8-Compose-EditWithAi",
+      "recorded": true,
+      "duration": 27
+    },
+    {
+      "id": "C9",
+      "slug": "LightAndDark",
+      "section": "compose",
+      "title": "Light and dark",
+      "description": "The whole UI, charts included, in both themes.",
+      "needsKey": false,
+      "name": "C9-Compose-LightAndDark",
+      "recorded": true,
+      "duration": 11
+    },
+    {
+      "id": "D1",
+      "slug": "EstimateAndConcretePlan",
+      "section": "run",
+      "title": "Before you press Run: estimate and concrete plan",
+      "description": "The load-generator estimate on hover, and the compiled, time-ordered request schedule — without sending a request.",
+      "needsKey": false,
+      "name": "D1-Run-EstimateAndConcretePlan",
+      "recorded": true,
+      "duration": 21
+    },
+    {
+      "id": "D2",
+      "slug": "LiveRun",
+      "section": "run",
+      "title": "A live run",
+      "description": "Req/s, totals, failures and p95 streaming live against BaSyx; locked target and navigation while it runs; a marked jump cut to the end.",
+      "needsKey": false,
+      "name": "D2-Run-LiveRun",
+      "recorded": true,
+      "duration": 36
+    },
+    {
+      "id": "D3",
+      "slug": "InspectRequestsAndResponses",
+      "section": "run",
+      "title": "Inspect requests and responses",
+      "description": "Sort and filter the request/response log, narrow it to one load, and open the literal request and response.",
+      "needsKey": false,
+      "name": "D3-Run-InspectRequestsAndResponses",
+      "recorded": true,
+      "duration": 35
+    },
+    {
+      "id": "D4",
+      "slug": "StopAndReopenArchivedRun",
+      "section": "run",
+      "title": "Stop, run again, reopen an archived run",
+      "description": "Stop a run part-way, then reopen an archived run whose error log shows a saturated server.",
+      "needsKey": false,
+      "name": "D4-Run-StopAndReopenArchivedRun",
+      "recorded": true,
+      "duration": 29
+    },
+    {
+      "id": "E1",
+      "slug": "ReadingARunReport",
+      "section": "analyze",
+      "title": "Reading a run report",
+      "description": "The requests account, self-explaining terms, per-load latency box plots, and the charts below.",
+      "needsKey": false,
+      "name": "E1-Analyze-ReadingARunReport",
+      "recorded": true,
+      "duration": 30
+    },
+    {
+      "id": "E2",
+      "slug": "TimelineAsFilter",
+      "section": "analyze",
+      "title": "The timeline is the filter",
+      "description": "Click loads and track heads to recompute every number for just them; clear the selection; toggle from the By-load table.",
+      "needsKey": false,
+      "name": "E2-Analyze-TimelineAsFilter",
+      "recorded": true,
+      "duration": 23
+    },
+    {
+      "id": "E3",
+      "slug": "ServerSaturation",
+      "section": "analyze",
+      "title": "When the server saturates",
+      "description": "A 2,000 req/s burst against a local BaSyx: a third of the requests fail, latency hits the timeout, and the Errors table groups the failures.",
+      "needsKey": false,
+      "name": "E3-Analyze-ServerSaturation",
+      "recorded": true,
+      "duration": 26
+    },
+    {
+      "id": "E4",
+      "slug": "CompareRuns",
+      "section": "analyze",
+      "title": "Compare runs from the archive",
+      "description": "Switch the report between a stopped run and a completed one.",
+      "needsKey": false,
+      "name": "E4-Analyze-CompareRuns",
+      "recorded": true,
+      "duration": 20
+    }
+  ]
+}

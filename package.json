@@ -1,0 +1,24 @@
+{
+  "name": "kaigara",
+  "private": true,
+  "description": "Generic, standards-based benchmarking tool for Asset Administration Shell (AAS) servers.",
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "stop": "node scripts/stop.mjs",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:backend": "npm run dev -w backend",
+    "build": "npm run build -w frontend",
+    "build:frontend": "npm run build -w frontend",
+    "lint:frontend": "npm run lint -w frontend",
+    "test": "npm test -w @kaigara/shared-types && npm test -w @kaigara/backend && npm test -w @kaigara/frontend",
+    "test:e2e": "npm run test:e2e -w @kaigara/frontend",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  }
+}

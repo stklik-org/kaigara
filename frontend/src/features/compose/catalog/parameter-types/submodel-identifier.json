@@ -1,0 +1,151 @@
+{
+  "id": "submodel-identifier",
+  "title": "Submodel identifier",
+  "appliesTo": [
+    "submodel"
+  ],
+  "description": "Which submodel a request addresses.",
+  "default": "created-in-scenario",
+  "strategies": [
+    {
+      "id": "created-in-scenario",
+      "label": "Created in scenario",
+      "hint": "The submodels this run creates earlier in the timeline, addressed in order — the compiler works out which ones exist by the time this load starts, so the id is one the scenario really did POST. Falls back to what is already on the target if this load starts before any create has finished.",
+      "schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "sample": "urn:kaigara:sm:9f2c1b04"
+    },
+    {
+      "id": "from-server",
+      "label": "Existing on server",
+      "hint": "Identifiers are paged off the target before the load starts and shared by every virtual user, so the run measures the corpus already on the server rather than what it just created.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "maxIds": {
+            "type": "integer",
+            "title": "Fetch up to",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "Paging follows the collection's cursor and stops here. The harvest runs once, before the first request."
+          },
+          "onEmpty": {
+            "type": "string",
+            "title": "If nothing is found",
+            "enum": [
+              "warn",
+              "fail"
+            ],
+            "default": "warn",
+            "description": "\"warn\" (default): every request using this binding is skipped, and the run continues — the same as any other empty identifier pool. \"fail\": the compile refuses outright, for a request whose whole point is measuring a corpus that must already exist."
+          }
+        }
+      },
+      "sample": "urn:cpl:sm:nameplate:8842"
+    },
+    {
+      "id": "sequence",
+      "label": "Sequence",
+      "hint": "A new identifier per request, following this format. <Num> is replaced by a counter shared by every \"Sequence\" create of this entity type across the whole scenario — one unbroken run of numbers regardless of which load or track creates it.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "type": "string",
+            "title": "Format",
+            "default": "SM-<Num>",
+            "description": "Must contain <Num> exactly once."
+          }
+        }
+      },
+      "sample": "SM-0"
+    },
+    {
+      "id": "existing",
+      "label": "Existing",
+      "hint": "Reuses an identifier this run already created — or, if none exist yet, one already on the target — instead of minting a new one.",
+      "warning": "This deliberately creates duplicates: the POST targets an identifier that already exists.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "maxIds": {
+            "type": "integer",
+            "title": "Fetch up to",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "Only consulted when nothing this run has created yet exists to reuse."
+          }
+        }
+      },
+      "sample": "SM-0 (already used)"
+    },
+    {
+      "id": "fixed",
+      "label": "Fixed",
+      "hint": "A literal identifier, or a counter that increments per request.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "enum": [
+              "literal",
+              "sequence"
+            ],
+            "default": "literal"
+          },
+          "value": {
+            "type": "string",
+            "title": "Identifier",
+            "default": "urn:kaigara:sm:demo-0001",
+            "x-show-when": {
+              "field": "mode",
+              "equals": "literal"
+            }
+          },
+          "format": {
+            "type": "string",
+            "title": "Format",
+            "default": "urn:kaigara:sm:%06d",
+            "description": "A printf-style %d or %06d placeholder is replaced with a counter that climbs each request.",
+            "x-show-when": {
+              "field": "mode",
+              "equals": "sequence"
+            }
+          }
+        }
+      },
+      "sample": "urn:kaigara:sm:demo-0001"
+    },
+    {
+      "id": "non-existing",
+      "label": "Non-existing",
+      "hint": "An identifier that is on neither the server nor the set this run created — synthesised after harvesting the server's ids to exclude. Exercises the 404 path.",
+      "expect": [
+        404
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "maxIds": {
+            "type": "integer",
+            "title": "Check against up to",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "How many server identifiers to page in for the exclusion check before the load starts."
+          }
+        }
+      },
+      "sample": "urn:kaigara:sm:missing-4d1c9f"
+    }
+  ]
+}

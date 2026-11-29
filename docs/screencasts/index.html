@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaigara screencasts</title>
+<style>
+:root{--bg:#f6f5f2;--surface:#fff;--ink:#1c1f24;--muted:#5d6470;--line:#e3e1dc;--accent:#2977d6;--chip:#eef3fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121418;--surface:#1b1e24;--ink:#e8eaee;--muted:#9aa2ae;--line:#2b2f37;--accent:#5b9bea;--chip:#1f2a3a}}
+:root[data-theme=dark]{--bg:#121418;--surface:#1b1e24;--ink:#e8eaee;--muted:#9aa2ae;--line:#2b2f37;--accent:#5b9bea;--chip:#1f2a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+nav.top{position:sticky;top:58px;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.top strong{margin-right:12px;white-space:nowrap}
+nav.top a{text-decoration:none;color:var(--muted);padding:5px 12px;border-radius:999px;white-space:nowrap}
+nav.top a:hover{background:var(--chip);color:var(--ink)}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:clamp(28px,4vw,40px);margin:0 0 6px;letter-spacing:-.01em}
+.hero p.lede{color:var(--muted);margin:0 0 22px;max-width:760px}
+.hero video{width:100%;border-radius:14px;border:1px solid var(--line);background:#0f1726;display:block;aspect-ratio:16/9}
+.hero .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:10px}
+section{padding:28px 0 8px}
+section>header h2{margin:0;font-size:24px}
+section>header p{margin:4px 0 16px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{position:relative;display:block;padding:0;border:0;background:#0f1726;cursor:pointer;aspect-ratio:16/9;width:100%}
+.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .badge{position:absolute;left:10px;top:10px;background:rgba(15,23,38,.82);color:#fff;font:600 12px/1 ui-monospace,monospace;padding:5px 7px;border-radius:6px}
+.thumb .dur{position:absolute;right:10px;bottom:10px;background:rgba(15,23,38,.82);color:#fff;font:12px/1 ui-monospace,monospace;padding:5px 7px;border-radius:6px}
+.thumb.placeholder{display:flex;align-items:center;justify-content:center;color:#9fb0c8;cursor:default;font-size:14px}
+.meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.meta h3{margin:0;font-size:16px}
+.meta p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.links{display:flex;gap:12px;align-items:center;font-size:13px;margin-top:4px}
+.links button{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit}
+.pending{opacity:.7}
+dialog{border:0;padding:0;background:transparent;max-width:min(1400px,96vw);width:100%}
+dialog::backdrop{background:rgba(8,10,14,.82)}
+dialog video{width:100%;border-radius:10px;display:block}
+dialog .bar{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:0 2px 8px}
+dialog button.close{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1}
+footer{color:var(--muted);font-size:13px;padding:36px 0 48px}
+.site-nav{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.site-nav .wrap{display:flex;align-items:center;gap:4px;height:58px;overflow-x:auto}
+.site-nav .brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);text-decoration:none;margin-right:14px;white-space:nowrap}
+.site-nav a.link{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.site-nav a.link:hover,.site-nav a.link[aria-current=page]{color:var(--ink);background:var(--chip)}
+.site-nav a.link[aria-current=page]{font-weight:600}
+.site-nav .spacer{flex:1}
+html{scroll-padding-top:116px}
+.theme{margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;color:var(--muted);padding:4px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><div class="wrap">
+<a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-6 0-11 5-12 12-.4 2.6 1.7 5 4.4 5h15.2c2.7 0 4.8-2.4 4.4-5C27 9 22 4 16 4Z" fill="var(--accent)"/><path d="M16 5v15M11 6.5 13 20M21 6.5 19 20M7 10l5 10M25 10l-5 10" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><rect x="11" y="21" width="10" height="5" rx="2" fill="var(--accent)"/></svg>Kaigara</a>
+<a class="link" href="../">Overview</a><a class="link" href="../walkthrough.html">Walkthrough</a><a class="link" href="./" aria-current="page">Screencasts</a><a class="link" href="https://github.com/stklik-org/Kaigara">GitHub</a>
+<span class="spacer"></span><button class="theme" type="button" id="theme">Theme</button></div></nav>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#walkthrough">Walkthrough</a><a href="#connect">Connect</a><a href="#load">Load</a><a href="#compose">Compose</a><a href="#run">Run</a><a href="#analyze">Analyze</a></div></nav>
+<main class="wrap">
+<div class="hero" id="walkthrough">
+<h1>Kaigara, feature by feature</h1>
+<p class="lede">Short screencasts of every screen of Kaigara — the standards-based benchmarking tool for Asset Administration Shell servers — recorded against a local Eclipse BaSyx 2.0. Start with the walkthrough, then dive into any feature.</p>
+<video src="media/W-Walkthrough-KaigaraInTwoMinutes.mp4" poster="media/W-Walkthrough-KaigaraInTwoMinutes.jpg" controls preload="metadata" playsinline></video>
+<div class="cap"><span><strong>Kaigara in two minutes</strong> — Test a BaSyx connection, open the Lifecycle showcase, reshape its loads, run it live against the server, inspect a literal PUT, and narrow the analysis to the updates.</span><span>1:40 · <a href="media/W-Walkthrough-KaigaraInTwoMinutes.mp4" download>MP4</a> · <a href="media/W-Walkthrough-KaigaraInTwoMinutes.gif" download>GIF</a></span></div>
+</div>
+<section id="connect">
+  <header><h2>Connect</h2><p>Tell Kaigara which AAS servers you might benchmark, and check they speak the standard.</p></header>
+  <div class="grid"><article class="card" id="A1">
+  <button class="thumb" type="button" data-play="A1-Connect-AddAndTestConnection" aria-label="Play Add a server connection and test it">
+    <video src="media/A1-Connect-AddAndTestConnection.mp4" poster="media/A1-Connect-AddAndTestConnection.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">A1</span><span class="dur">0:25</span>
+  </button>
+  <div class="meta">
+    <h3>Add a server connection and test it</h3>
+    <p>Add a BaSyx AAS environment, run the standards-only probe (GET /description), see the advertised conformance profiles, and make it the active target.</p>
+    <div class="links"><a href="media/A1-Connect-AddAndTestConnection.mp4" download>MP4</a><a href="media/A1-Connect-AddAndTestConnection.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Add a server connection and test it](docs/screencasts/media/A1-Connect-AddAndTestConnection.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="A2">
+  <button class="thumb" type="button" data-play="A2-Connect-AuthHeadersOAuthAndFailures" aria-label="Play Auth headers, OAuth2 and failure states">
+    <video src="media/A2-Connect-AuthHeadersOAuthAndFailures.mp4" poster="media/A2-Connect-AuthHeadersOAuthAndFailures.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">A2</span><span class="dur">0:37</span>
+  </button>
+  <div class="meta">
+    <h3>Auth headers, OAuth2 and failure states</h3>
+    <p>Masked auth headers, OAuth2 client credentials, a registry that is reachable but advertises different profiles, and an unreachable server.</p>
+    <div class="links"><a href="media/A2-Connect-AuthHeadersOAuthAndFailures.mp4" download>MP4</a><a href="media/A2-Connect-AuthHeadersOAuthAndFailures.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Auth headers, OAuth2 and failure states](docs/screencasts/media/A2-Connect-AuthHeadersOAuthAndFailures.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="A3">
+  <button class="thumb" type="button" data-play="A3-Connect-SwitchActiveServer" aria-label="Play Switch the active server from anywhere">
+    <video src="media/A3-Connect-SwitchActiveServer.mp4" poster="media/A3-Connect-SwitchActiveServer.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">A3</span><span class="dur">0:17</span>
+  </button>
+  <div class="meta">
+    <h3>Switch the active server from anywhere</h3>
+    <p>The header's Server switch on Compose and Run — no trip back to Connect.</p>
+    <div class="links"><a href="media/A3-Connect-SwitchActiveServer.mp4" download>MP4</a><a href="media/A3-Connect-SwitchActiveServer.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Switch the active server from anywhere](docs/screencasts/media/A3-Connect-SwitchActiveServer.gif)">Copy GIF markdown</button></div>
+  </div>
+</article></div>
+</section>
+<section id="load">
+  <header><h2>Load</h2><p>Get a scenario onto the canvas: from the library, a file, a previous run — or a plain-language description.</p></header>
+  <div class="grid"><article class="card" id="B1">
+  <button class="thumb" type="button" data-play="B1-Load-OpenFromLibrary" aria-label="Play Open a scenario from the library">
+    <video src="media/B1-Load-OpenFromLibrary.mp4" poster="media/B1-Load-OpenFromLibrary.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">B1</span><span class="dur">0:15</span>
+  </button>
+  <div class="meta">
+    <h3>Open a scenario from the library</h3>
+    <p>The scenario library as cards — including a broken file shown with its exact error — and opening the Lifecycle showcase.</p>
+    <div class="links"><a href="media/B1-Load-OpenFromLibrary.mp4" download>MP4</a><a href="media/B1-Load-OpenFromLibrary.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Open a scenario from the library](docs/screencasts/media/B1-Load-OpenFromLibrary.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="B2">
+  <button class="thumb" type="button" data-play="B2-Load-AddAiProvider" aria-label="Play Add an AI provider">
+    <video src="media/B2-Load-AddAiProvider.mp4" poster="media/B2-Load-AddAiProvider.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">B2</span><span class="dur">0:25</span>
+  </button>
+  <div class="meta">
+    <h3>Add an AI provider</h3>
+    <p>The AI provider dialog: Hugging Face, OpenAI, Anthropic and Gemini; the key stays in the browser. Check key lists the models the key may call and picks a small one.</p>
+    <div class="links"><a href="media/B2-Load-AddAiProvider.mp4" download>MP4</a><a href="media/B2-Load-AddAiProvider.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Add an AI provider](docs/screencasts/media/B2-Load-AddAiProvider.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="B3">
+  <button class="thumb" type="button" data-play="B3-Load-GenerateFromDescription" aria-label="Play Generate a scenario from a description">
+    <video src="media/B3-Load-GenerateFromDescription.mp4" poster="media/B3-Load-GenerateFromDescription.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">B3</span><span class="dur">0:25</span>
+  </button>
+  <div class="meta">
+    <h3>Generate a scenario from a description</h3>
+    <p>Plain language in, an editable scenario out.</p>
+    <div class="links"><a href="media/B3-Load-GenerateFromDescription.mp4" download>MP4</a><a href="media/B3-Load-GenerateFromDescription.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Generate a scenario from a description](docs/screencasts/media/B3-Load-GenerateFromDescription.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="B4">
+  <button class="thumb" type="button" data-play="B4-Load-DropScenarioFile" aria-label="Play Drop a scenario file">
+    <video src="media/B4-Load-DropScenarioFile.mp4" poster="media/B4-Load-DropScenarioFile.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">B4</span><span class="dur">0:10</span>
+  </button>
+  <div class="meta">
+    <h3>Drop a scenario file</h3>
+    <p>Drop a scenario JSON file onto the Load screen and land on Compose.</p>
+    <div class="links"><a href="media/B4-Load-DropScenarioFile.mp4" download>MP4</a><a href="media/B4-Load-DropScenarioFile.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Drop a scenario file](docs/screencasts/media/B4-Load-DropScenarioFile.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="B5">
+  <button class="thumb" type="button" data-play="B5-Load-ReopenPreviousRun" aria-label="Play Re-open what a previous run executed">
+    <video src="media/B5-Load-ReopenPreviousRun.mp4" poster="media/B5-Load-ReopenPreviousRun.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">B5</span><span class="dur">0:13</span>
+  </button>
+  <div class="meta">
+    <h3>Re-open what a previous run executed</h3>
+    <p>Pick an archived run and get exactly the timeline it executed, as a new scenario.</p>
+    <div class="links"><a href="media/B5-Load-ReopenPreviousRun.mp4" download>MP4</a><a href="media/B5-Load-ReopenPreviousRun.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Re-open what a previous run executed](docs/screencasts/media/B5-Load-ReopenPreviousRun.gif)">Copy GIF markdown</button></div>
+  </div>
+</article></div>
+</section>
+<section id="compose">
+  <header><h2>Compose</h2><p>Shape the load: tracks, loads, shapes, request mixes — visually or as the JSON that runs.</p></header>
+  <div class="grid"><article class="card" id="C1">
+  <button class="thumb" type="button" data-play="C1-Compose-ComposeTour" aria-label="Play A tour of the Compose screen">
+    <video src="media/C1-Compose-ComposeTour.mp4" poster="media/C1-Compose-ComposeTour.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C1</span><span class="dur">0:30</span>
+  </button>
+  <div class="meta">
+    <h3>A tour of the Compose screen</h3>
+    <p>Track canvas, load shape, request composition, request catalogue and the expected-requests overlay; zoom and scenario length.</p>
+    <div class="links"><a href="media/C1-Compose-ComposeTour.mp4" download>MP4</a><a href="media/C1-Compose-ComposeTour.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![A tour of the Compose screen](docs/screencasts/media/C1-Compose-ComposeTour.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C2">
+  <button class="thumb" type="button" data-play="C2-Compose-Tracks" aria-label="Play Tracks: add, rename, recolour, reorder, delete">
+    <video src="media/C2-Compose-Tracks.mp4" poster="media/C2-Compose-Tracks.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C2</span><span class="dur">0:18</span>
+  </button>
+  <div class="meta">
+    <h3>Tracks: add, rename, recolour, reorder, delete</h3>
+    <p>Add a track, rename it, give it a colour, drag it to the top, move it with the arrows, and delete it.</p>
+    <div class="links"><a href="media/C2-Compose-Tracks.mp4" download>MP4</a><a href="media/C2-Compose-Tracks.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Tracks: add, rename, recolour, reorder, delete](docs/screencasts/media/C2-Compose-Tracks.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C3">
+  <button class="thumb" type="button" data-play="C3-Compose-Loads" aria-label="Play Loads: add, drag, resize, reshape, remove">
+    <video src="media/C3-Compose-Loads.mp4" poster="media/C3-Compose-Loads.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C3</span><span class="dur">0:33</span>
+  </button>
+  <div class="meta">
+    <h3>Loads: add, drag, resize, reshape, remove</h3>
+    <p>Drag a load along its track (5-second snap), stretch it, add one on an empty spot, cycle through all six shapes, tune its rate, delete it.</p>
+    <div class="links"><a href="media/C3-Compose-Loads.mp4" download>MP4</a><a href="media/C3-Compose-Loads.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Loads: add, drag, resize, reshape, remove](docs/screencasts/media/C3-Compose-Loads.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C4">
+  <button class="thumb" type="button" data-play="C4-Compose-RequestCompositionAndCatalogue" aria-label="Play Request composition and the catalogue">
+    <video src="media/C4-Compose-RequestCompositionAndCatalogue.mp4" poster="media/C4-Compose-RequestCompositionAndCatalogue.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C4</span><span class="dur">0:39</span>
+  </button>
+  <div class="meta">
+    <h3>Request composition and the catalogue</h3>
+    <p>The weighted request mix, catalogue search and filters, adding a pattern, weights, the parameter dialog, authoring-only patterns, removing a request.</p>
+    <div class="links"><a href="media/C4-Compose-RequestCompositionAndCatalogue.mp4" download>MP4</a><a href="media/C4-Compose-RequestCompositionAndCatalogue.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Request composition and the catalogue](docs/screencasts/media/C4-Compose-RequestCompositionAndCatalogue.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C5">
+  <button class="thumb" type="button" data-play="C5-Compose-VisualAndCode" aria-label="Play Visual and Code: one document, two views">
+    <video src="media/C5-Compose-VisualAndCode.mp4" poster="media/C5-Compose-VisualAndCode.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C5</span><span class="dur">0:23</span>
+  </button>
+  <div class="meta">
+    <h3>Visual and Code: one document, two views</h3>
+    <p>Edit the JSON directly — the timeline follows; a typo is flagged in place.</p>
+    <div class="links"><a href="media/C5-Compose-VisualAndCode.mp4" download>MP4</a><a href="media/C5-Compose-VisualAndCode.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Visual and Code: one document, two views](docs/screencasts/media/C5-Compose-VisualAndCode.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C6">
+  <button class="thumb" type="button" data-play="C6-Compose-RenameDownloadUpload" aria-label="Play Rename, download and upload">
+    <video src="media/C6-Compose-RenameDownloadUpload.mp4" poster="media/C6-Compose-RenameDownloadUpload.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C6</span><span class="dur">0:22</span>
+  </button>
+  <div class="meta">
+    <h3>Rename, download and upload</h3>
+    <p>Rename, download as JSON, change something, upload the file back; a file that isn't a timeline is refused with the reason.</p>
+    <div class="links"><a href="media/C6-Compose-RenameDownloadUpload.mp4" download>MP4</a><a href="media/C6-Compose-RenameDownloadUpload.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Rename, download and upload](docs/screencasts/media/C6-Compose-RenameDownloadUpload.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C7">
+  <button class="thumb" type="button" data-play="C7-Compose-ExchangeCapture" aria-label="Play Exchange capture settings">
+    <video src="media/C7-Compose-ExchangeCapture.mp4" poster="media/C7-Compose-ExchangeCapture.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C7</span><span class="dur">0:13</span>
+  </button>
+  <div class="meta">
+    <h3>Exchange capture settings</h3>
+    <p>Decide up front how much of each request and response a run keeps.</p>
+    <div class="links"><a href="media/C7-Compose-ExchangeCapture.mp4" download>MP4</a><a href="media/C7-Compose-ExchangeCapture.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Exchange capture settings](docs/screencasts/media/C7-Compose-ExchangeCapture.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C8">
+  <button class="thumb" type="button" data-play="C8-Compose-EditWithAi" aria-label="Play Edit the timeline with AI">
+    <video src="media/C8-Compose-EditWithAi.mp4" poster="media/C8-Compose-EditWithAi.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C8</span><span class="dur">0:27</span>
+  </button>
+  <div class="meta">
+    <h3>Edit the timeline with AI</h3>
+    <p>One instruction, applied to the whole timeline.</p>
+    <div class="links"><a href="media/C8-Compose-EditWithAi.mp4" download>MP4</a><a href="media/C8-Compose-EditWithAi.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Edit the timeline with AI](docs/screencasts/media/C8-Compose-EditWithAi.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="C9">
+  <button class="thumb" type="button" data-play="C9-Compose-LightAndDark" aria-label="Play Light and dark">
+    <video src="media/C9-Compose-LightAndDark.mp4" poster="media/C9-Compose-LightAndDark.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">C9</span><span class="dur">0:11</span>
+  </button>
+  <div class="meta">
+    <h3>Light and dark</h3>
+    <p>The whole UI, charts included, in both themes.</p>
+    <div class="links"><a href="media/C9-Compose-LightAndDark.mp4" download>MP4</a><a href="media/C9-Compose-LightAndDark.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Light and dark](docs/screencasts/media/C9-Compose-LightAndDark.gif)">Copy GIF markdown</button></div>
+  </div>
+</article></div>
+</section>
+<section id="run">
+  <header><h2>Run</h2><p>Compile to k6, execute against the active server, and watch the results stream in.</p></header>
+  <div class="grid"><article class="card" id="D1">
+  <button class="thumb" type="button" data-play="D1-Run-EstimateAndConcretePlan" aria-label="Play Before you press Run: estimate and concrete plan">
+    <video src="media/D1-Run-EstimateAndConcretePlan.mp4" poster="media/D1-Run-EstimateAndConcretePlan.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">D1</span><span class="dur">0:21</span>
+  </button>
+  <div class="meta">
+    <h3>Before you press Run: estimate and concrete plan</h3>
+    <p>The load-generator estimate on hover, and the compiled, time-ordered request schedule — without sending a request.</p>
+    <div class="links"><a href="media/D1-Run-EstimateAndConcretePlan.mp4" download>MP4</a><a href="media/D1-Run-EstimateAndConcretePlan.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Before you press Run: estimate and concrete plan](docs/screencasts/media/D1-Run-EstimateAndConcretePlan.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="D2">
+  <button class="thumb" type="button" data-play="D2-Run-LiveRun" aria-label="Play A live run">
+    <video src="media/D2-Run-LiveRun.mp4" poster="media/D2-Run-LiveRun.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">D2</span><span class="dur">0:36</span>
+  </button>
+  <div class="meta">
+    <h3>A live run</h3>
+    <p>Req/s, totals, failures and p95 streaming live against BaSyx; locked target and navigation while it runs; a marked jump cut to the end.</p>
+    <div class="links"><a href="media/D2-Run-LiveRun.mp4" download>MP4</a><a href="media/D2-Run-LiveRun.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![A live run](docs/screencasts/media/D2-Run-LiveRun.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="D3">
+  <button class="thumb" type="button" data-play="D3-Run-InspectRequestsAndResponses" aria-label="Play Inspect requests and responses">
+    <video src="media/D3-Run-InspectRequestsAndResponses.mp4" poster="media/D3-Run-InspectRequestsAndResponses.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">D3</span><span class="dur">0:35</span>
+  </button>
+  <div class="meta">
+    <h3>Inspect requests and responses</h3>
+    <p>Sort and filter the request/response log, narrow it to one load, and open the literal request and response.</p>
+    <div class="links"><a href="media/D3-Run-InspectRequestsAndResponses.mp4" download>MP4</a><a href="media/D3-Run-InspectRequestsAndResponses.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Inspect requests and responses](docs/screencasts/media/D3-Run-InspectRequestsAndResponses.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="D4">
+  <button class="thumb" type="button" data-play="D4-Run-StopAndReopenArchivedRun" aria-label="Play Stop, run again, reopen an archived run">
+    <video src="media/D4-Run-StopAndReopenArchivedRun.mp4" poster="media/D4-Run-StopAndReopenArchivedRun.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">D4</span><span class="dur">0:29</span>
+  </button>
+  <div class="meta">
+    <h3>Stop, run again, reopen an archived run</h3>
+    <p>Stop a run part-way, then reopen an archived run whose error log shows a saturated server.</p>
+    <div class="links"><a href="media/D4-Run-StopAndReopenArchivedRun.mp4" download>MP4</a><a href="media/D4-Run-StopAndReopenArchivedRun.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Stop, run again, reopen an archived run](docs/screencasts/media/D4-Run-StopAndReopenArchivedRun.gif)">Copy GIF markdown</button></div>
+  </div>
+</article></div>
+</section>
+<section id="analyze">
+  <header><h2>Analyze</h2><p>Turn a run's complete request record into a report — and narrow it to any load.</p></header>
+  <div class="grid"><article class="card" id="E1">
+  <button class="thumb" type="button" data-play="E1-Analyze-ReadingARunReport" aria-label="Play Reading a run report">
+    <video src="media/E1-Analyze-ReadingARunReport.mp4" poster="media/E1-Analyze-ReadingARunReport.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">E1</span><span class="dur">0:30</span>
+  </button>
+  <div class="meta">
+    <h3>Reading a run report</h3>
+    <p>The requests account, self-explaining terms, per-load latency box plots, and the charts below.</p>
+    <div class="links"><a href="media/E1-Analyze-ReadingARunReport.mp4" download>MP4</a><a href="media/E1-Analyze-ReadingARunReport.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Reading a run report](docs/screencasts/media/E1-Analyze-ReadingARunReport.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="E2">
+  <button class="thumb" type="button" data-play="E2-Analyze-TimelineAsFilter" aria-label="Play The timeline is the filter">
+    <video src="media/E2-Analyze-TimelineAsFilter.mp4" poster="media/E2-Analyze-TimelineAsFilter.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">E2</span><span class="dur">0:23</span>
+  </button>
+  <div class="meta">
+    <h3>The timeline is the filter</h3>
+    <p>Click loads and track heads to recompute every number for just them; clear the selection; toggle from the By-load table.</p>
+    <div class="links"><a href="media/E2-Analyze-TimelineAsFilter.mp4" download>MP4</a><a href="media/E2-Analyze-TimelineAsFilter.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![The timeline is the filter](docs/screencasts/media/E2-Analyze-TimelineAsFilter.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="E3">
+  <button class="thumb" type="button" data-play="E3-Analyze-ServerSaturation" aria-label="Play When the server saturates">
+    <video src="media/E3-Analyze-ServerSaturation.mp4" poster="media/E3-Analyze-ServerSaturation.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">E3</span><span class="dur">0:26</span>
+  </button>
+  <div class="meta">
+    <h3>When the server saturates</h3>
+    <p>A 2,000 req/s burst against a local BaSyx: a third of the requests fail, latency hits the timeout, and the Errors table groups the failures.</p>
+    <div class="links"><a href="media/E3-Analyze-ServerSaturation.mp4" download>MP4</a><a href="media/E3-Analyze-ServerSaturation.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![When the server saturates](docs/screencasts/media/E3-Analyze-ServerSaturation.gif)">Copy GIF markdown</button></div>
+  </div>
+</article>
+<article class="card" id="E4">
+  <button class="thumb" type="button" data-play="E4-Analyze-CompareRuns" aria-label="Play Compare runs from the archive">
+    <video src="media/E4-Analyze-CompareRuns.mp4" poster="media/E4-Analyze-CompareRuns.jpg" muted loop playsinline preload="none"></video>
+    <span class="badge">E4</span><span class="dur">0:20</span>
+  </button>
+  <div class="meta">
+    <h3>Compare runs from the archive</h3>
+    <p>Switch the report between a stopped run and a completed one.</p>
+    <div class="links"><a href="media/E4-Analyze-CompareRuns.mp4" download>MP4</a><a href="media/E4-Analyze-CompareRuns.gif" download>GIF</a>
+      <button type="button" class="copy" data-copy="![Compare runs from the archive](docs/screencasts/media/E4-Analyze-CompareRuns.gif)">Copy GIF markdown</button></div>
+  </div>
+</article></div>
+</section>
+<footer>25 of 25 feature clips recorded · 10:03 in total · 1920×1080 · recorded with <code>docs/screencasts/recorder</code> (Playwright + CDP screencast) — re-record any clip with <code>npx playwright test -c docs/screencasts/recorder -g &lt;ID&gt;</code>.</footer>
+</main>
+<dialog id="player"><div class="bar"><span id="player-title"></span><button class="close" type="button" aria-label="Close">×</button></div><video id="player-video" controls playsinline></video></dialog>
+<script>
+(function(){
+  var dlg=document.getElementById('player'), vid=document.getElementById('player-video'), ttl=document.getElementById('player-title');
+  document.querySelectorAll('[data-play]').forEach(function(btn){
+    var v=btn.querySelector('video');
+    btn.addEventListener('mouseenter',function(){v.play().catch(function(){});});
+    btn.addEventListener('mouseleave',function(){v.pause();});
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-play');
+      vid.src='media/'+id+'.mp4'; ttl.textContent=id.split('-')[0]+' · '+btn.closest('.card').querySelector('h3').textContent;
+      dlg.showModal(); vid.play().catch(function(){});
+    });
+  });
+  function close(){vid.pause();dlg.close();}
+  dlg.querySelector('.close').addEventListener('click',close);
+  dlg.addEventListener('click',function(e){if(e.target===dlg)close();});
+  dlg.addEventListener('close',function(){vid.pause();});
+  // On touch devices there is no hover: play cards while they are in view.
+  if(window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting)v.play().catch(function(){});else v.pause();});},{threshold:.6});
+    document.querySelectorAll('.thumb video').forEach(function(v){v.preload='metadata';io.observe(v);});
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.getAttribute('data-copy');
+      try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy GIF markdown';},1200);});}catch(e){}
+    });
+  });
+  var root=document.documentElement, key='kaigara-site-theme';
+  try{var saved=localStorage.getItem(key); if(saved) root.setAttribute('data-theme',saved);}catch(e){}
+  document.getElementById('theme').addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

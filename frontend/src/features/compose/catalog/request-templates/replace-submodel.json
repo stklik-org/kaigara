@@ -1,0 +1,39 @@
+{
+  "id": "replace-submodel",
+  "title": "Replace Submodel",
+  "operation": "update",
+  "target": "submodel",
+  "execution": "engine",
+  "summary": "PUT a whole submodel over an existing one — the heaviest write.",
+  "endpoint": {
+    "method": "PUT",
+    "path": "/submodels/{smId}",
+    "expect": [
+      204,
+      200
+    ],
+    "body": true
+  },
+  "parameters": [
+    {
+      "id": "smId",
+      "label": "Submodel identifier",
+      "type": "submodel-identifier",
+      "bindsTo": "path.smId"
+    },
+    {
+      "id": "payload",
+      "label": "Replacement payload",
+      "type": "payload-template",
+      "bindsTo": "body",
+      "strategies": [
+        "idta-template",
+        "minimal",
+        "size-target",
+        "custom-json"
+      ],
+      "default": "idta-template"
+    }
+  ],
+  "kind": "request"
+}

@@ -1,0 +1,134 @@
+@startuml architecture
+title Kaigara -- System Architecture\n(pluggable EngineAdapter seam; the k6 adapter compiles a timeline into one small script per request type, scheduled by a thin main.js)
+skinparam wrapWidth 200
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam nodesep 16
+skinparam ranksep 42
+
+skinparam component {
+  BackgroundColor<<implemented>> #d4edda
+  BorderColor<<implemented>> #28a745
+  BackgroundColor<<planned>> #fff3cd
+  BorderColor<<planned>> #cc9a06
+  BackgroundColor<<external>> #e2e3e5
+  BorderColor<<external>> #6c757d
+  BackgroundColor<<devonly>> #d6e9f8
+  BorderColor<<devonly>> #3d7ab5
+}
+skinparam database {
+  BackgroundColor<<planned>> #fff3cd
+  BorderColor<<planned>> #cc9a06
+  BackgroundColor<<implemented>> #d4edda
+  BorderColor<<implemented>> #28a745
+}
+skinparam folder {
+  BackgroundColor<<implemented>> #d4edda
+  BorderColor<<implemented>> #28a745
+}
+
+actor "Benchmark\nEngineer" as engineer
+
+package "Kaigara -- one repo, npm workspaces" {
+
+  package "frontend/ (React + TypeScript + Vite)" {
+    component "Connect / Load / Compose / Run / Analyze\nfive screens, real data end to end" as screens <<implemented>>
+    component "lib/api -- the ApiClient seam\nconnections / scenarios / runs / analysis" as apiseam <<implemented>>
+    component "lib/assist -- optional LLM step\nruns in the browser, bring your own key" as assist <<implemented>>
+  }
+  note right of apiseam
+    In development the Vite server mounts the
+    backend's **probe** and **scenario library**
+    modules in-process -- both need only a socket
+    and a filesystem -- so `npm run dev -w frontend`
+    alone drives Connect and Load. Running a
+    benchmark always needs the orchestrator.
+  end note
+
+  package "packages/shared-types/" {
+    component "The metamodel\nScenario / LoadTimeline / Track / Load /\nLoadShape / RequestComposition / RequestGenerator\n+ its validator, generated JSON Schema,\nand the run wire contract" as shared <<implemented>>
+  }
+
+  package "backend/ -- Fastify orchestrator (:5174)" {
+    component "REST + SSE routes\nself-documented at /swagger (OpenAPI 3.1)" as routes <<implemented>>
+    component "Connection probe\nGET {baseUrl}/description, falling back\nto /shells -- standards-only; OAuth2\nclient-credentials exchange" as probe <<implemented>>
+    component "Scenario library\nread-only folder of documents" as library <<implemented>>
+    component "RunService\norchestration, RunState projection,\nruns held in memory" as runsvc <<implemented>>
+    component "Run analysis\nper-run aggregates from the complete\nrequest record, filterable by Load" as analysis <<implemented>>
+    component "Metrics aggregator\nper-second buckets + bounded latency\nreservoir for the live view" as aggregator <<implemented>>
+    component "EngineAdapter interface\n+ registry" as adapterIface <<implemented>>
+    component "k6 adapter\ncompile(timeline) -> CompiledRun,\nspawns one subprocess on main.js,\nparses --out json" as k6adapter <<implemented>>
+    component "Timeline compiler (k6-internal)\nLoadTimeline -> K6Plan -> one script per\nrequest type + main.js; one executor per\nLoadShape scaled by weight; compile-time\nidentifier harvest and per-script id lists" as compiler <<implemented>>
+    component "Correctness checker\npre/postcondition phases" as correctness <<planned>>
+  }
+
+  folder "backend/scenarios/\ndemo scenario documents\n(KAIGARA_SCENARIOS_DIR)" as scenariodir <<implemented>>
+  database "k6-logs/ run archive\nscripts, plan, metrics stream\n(KAIGARA_LOG_DIR)" as archive <<implemented>>
+  database "Persistent store\nrun history, saved scenarios, connections" as store <<planned>>
+}
+
+component "k6\nexternal subprocess (AGPL-3.0),\nnever linked in-process" as k6 <<external>>
+
+package "Systems under test" {
+  component "Target AAS server(s)\nany IDTA-01002 implementation,\ne.g. Eclipse BaSyx" as target <<external>>
+  component "Stub AAS server\nin-memory, `npm run stub-aas` --\nwhat you aim at with no real server" as stub <<devonly>>
+}
+
+component "LLM provider\nOpenAI / Anthropic / Gemini /\nHugging Face / OpenAI-compatible" as llm <<external>>
+
+engineer --> screens : composes scenarios,\nwatches and analyses runs
+screens --> apiseam
+screens --> assist
+assist --> llm : HTTPS, from the browser
+
+apiseam --> routes : HTTP + SSE
+apiseam ..> shared : imports
+routes ..> shared : imports
+note on link
+  One package, both ends -- the bytes the Compose
+  Code view shows are exactly the bytes
+  `POST /api/runs` validates and executes.
+end note
+
+routes --> probe
+routes --> library
+routes --> runsvc
+routes --> analysis
+library --> scenariodir : reads
+
+runsvc --> adapterIface : compile(timeline) & run
+k6adapter ..|> adapterIface : implements
+k6adapter --> compiler : validate + compile
+runsvc --> aggregator : samples in, RunView out
+k6adapter --> archive : writes
+analysis --> archive : reads
+
+k6adapter --> k6 : spawn subprocess\nwith generated scripts
+k6 --> target : load generation
+probe --> target : reachability +\nadvertised profiles
+
+runsvc ..> store : planned
+runsvc ..> correctness : planned
+
+note bottom of k6adapter
+  Nothing about scripts, VUs or subprocesses crosses
+  back over the seam: an adapter takes the authored
+  timeline and emits samples. A second engine would
+  bring its own compiler. See docs/architecture.md.
+end note
+
+note bottom of runsvc
+  Only the `method` phase runs; preparation,
+  preconditions, postconditions and cleanup report
+  `skipped` rather than `done`.
+end note
+
+legend right
+  |     | Status |
+  |<#d4edda>| Implemented |
+  |<#fff3cd>| Not yet built |
+  |<#d6e9f8>| Development convenience only |
+  |<#e2e3e5>| External tool / third-party system |
+endlegend
+
+@enduml

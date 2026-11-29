@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaigara Walkthrough</title>
+<meta name="description" content="A tour of Kaigara's five screens — Connect, Load, Compose, Run and Analyze — with what each is for and what to look at.">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<style>
+  .intro { padding: 56px 0 24px; }
+  .intro h1 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -.02em; margin: 10px 0 14px; }
+  .intro p { font-size: 18px; color: var(--muted); margin: 0 0 12px; max-width: 46em; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .flow a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+    padding: 7px 14px 7px 8px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+  .flow a:hover { border-color: var(--c); }
+  .flow a b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--c); color: #fff; font-size: 12px; }
+  .flow .arrow { color: var(--muted); align-self: center; }
+
+  .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; padding: 24px 0 72px; }
+  .toc { position: sticky; top: 84px; align-self: start; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 2px solid var(--line); }
+  .toc a { display: block; padding: 7px 14px; margin-left: -2px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 15px; }
+  .toc a:hover { color: var(--ink); }
+  .toc a.on { color: var(--ink); font-weight: 600; border-left-color: var(--c); }
+  .toc .aside { margin-top: 22px; font-size: 13.5px; color: var(--muted); }
+  .toc .aside a { display: inline; padding: 0; margin: 0; border: 0; color: var(--accent); font-size: inherit; }
+
+  article.step { padding-bottom: 64px; margin-bottom: 64px; border-bottom: 1px solid var(--line); }
+  article.step:last-of-type { border-bottom: 0; margin-bottom: 0; }
+  .step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .step-head .n { width: 40px; height: 40px; border-radius: 12px; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+  .step-head h2 { margin: 0; font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -.015em; }
+  .step > p.lead { font-size: 18px; color: var(--muted); margin: 0 0 24px; max-width: 46em; }
+  .step figure { margin: 0 0 28px; }
+  .step h3 { font-size: 19px; margin: 30px 0 12px; }
+  .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .point { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .point h4 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .point h4::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--c); flex: none; }
+  .point p { margin: 0; color: var(--muted); font-size: 15px; }
+  .point p + p { margin-top: 8px; }
+  .point ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  .point li { margin: 3px 0; }
+  .callout { margin-top: 18px; border-left: 3px solid var(--c); background: var(--surface); border-radius: 0 10px 10px 0; padding: 12px 16px; font-size: 15px; color: var(--muted); }
+  .callout strong { color: var(--ink); }
+  .clips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; align-items: center; }
+  .clips span { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .clips a { font-size: 14px; text-decoration: none; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .clips a:hover { border-color: var(--c); }
+  .clips a i { font-style: normal; font-family: ui-monospace, monospace; color: var(--muted); margin-right: 6px; font-size: 12.5px; }
+  table.keys { border-collapse: collapse; font-size: 14.5px; margin-top: 4px; }
+  table.keys td { padding: 4px 12px 4px 0; vertical-align: top; color: var(--muted); }
+  table.keys td:first-child { white-space: nowrap; color: var(--ink); }
+  .next { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .toc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-6 0-11 5-12 12-.4 2.6 1.7 5 4.4 5h15.2c2.7 0 4.8-2.4 4.4-5C27 9 22 4 16 4Z" fill="var(--accent)"/><path d="M16 5v15M11 6.5 13 20M21 6.5 19 20M7 10l5 10M25 10l-5 10" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><rect x="11" y="21" width="10" height="5" rx="2" fill="var(--accent)"/></svg>Kaigara <span class="kanji">貝殻</span></a>
+    <a class="link" href="./">Overview</a>
+    <a class="link" href="walkthrough.html" aria-current="page">Walkthrough</a>
+    <a class="link" href="screencasts/">Screencasts</a>
+    <a class="link" href="https://github.com/stklik-org/Kaigara">GitHub</a>
+    <span class="spacer"></span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+  </div>
+</nav>
+
+<header class="intro">
+  <div class="wrap">
+    <span class="eyebrow">Walkthrough</span>
+    <h1>Five screens, from a server address to a report.</h1>
+    <p>Kaigara always takes you through the same five phases, reachable from the same pill navigation at the top of the screen. This page explains what each one is for and what to look at. The videos use the <strong>Lifecycle showcase</strong> scenario — create, read, update and delete shells and submodels — against a local Eclipse BaSyx 2.0.</p>
+    <p>New here and just want to try it? <a href="./#get-started">Start it with one <code>docker run</code></a>.</p>
+    <div class="flow">
+      <a href="#connect" style="--c: var(--p-connect)"><b>1</b>Connect</a><span class="arrow">→</span>
+      <a href="#load" style="--c: var(--p-load)"><b>2</b>Load</a><span class="arrow">→</span>
+      <a href="#compose" style="--c: var(--p-compose)"><b>3</b>Compose</a><span class="arrow">→</span>
+      <a href="#run" style="--c: var(--p-run)"><b>4</b>Run</a><span class="arrow">→</span>
+      <a href="#analyze" style="--c: var(--p-analyze)"><b>5</b>Analyze</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside class="toc" aria-label="On this page">
+    <ol>
+      <li><a href="#connect" style="--c: var(--p-connect)">1 · Connect</a></li>
+      <li><a href="#load" style="--c: var(--p-load)">2 · Load</a></li>
+      <li><a href="#compose" style="--c: var(--p-compose)">3 · Compose</a></li>
+      <li><a href="#run" style="--c: var(--p-run)">4 · Run</a></li>
+      <li><a href="#analyze" style="--c: var(--p-analyze)">5 · Analyze</a></li>
+    </ol>
+    <p class="aside">Every feature also has its own short screencast — <a href="screencasts/">see them all</a>.</p>
+  </aside>
+
+  <main>
+    <!-- ── 1 · Connect ─────────────────────────────────────────────────────────────────────── -->
+    <article class="step" id="connect" style="--c: var(--p-connect)">
+      <div class="step-head"><span class="n">1</span><h2>Connect</h2></div>
+      <p class="lead">Tell Kaigara which AAS servers you might benchmark. Each entry is a base URL plus whatever the server needs on every request.</p>
+      <figure class="frame">
+        <video src="screencasts/media/A1-Connect-AddAndTestConnection.mp4" poster="screencasts/media/A1-Connect-AddAndTestConnection.jpg" muted loop playsinline controls preload="none" data-inview></video>
+        <figcaption>Adding a BaSyx AAS environment, probing it, and making it the active target.</figcaption>
+      </figure>
+      <h3>What to look at</h3>
+      <div class="points">
+        <div class="point">
+          <h4>Test is a standards-only probe</h4>
+          <p>It asks for the IDTA-01002 Service Description (<code>GET {baseUrl}/description</code>), falling back to <code>GET {baseUrl}/shells</code>, and reports latency, HTTP status and the conformance profiles the server <em>actually advertises</em> (<code>SSP-001</code>, <code>SSP-002</code>, …).</p>
+        </div>
+        <div class="point">
+          <h4>Three honest outcomes</h4>
+          <p>Reachable with profiles; reachable but advertising nothing — shown as its own state, not hidden behind a green tick; and unreachable, said plainly.</p>
+        </div>
+        <div class="point">
+          <h4>Auth, when the server needs it</h4>
+          <p>Headers are sent verbatim on every request, and secret-looking values are masked. Or give OAuth2 client credentials: the backend fetches a bearer token before every Test and Run.</p>
+        </div>
+        <div class="point">
+          <h4>Exactly one active connection</h4>
+          <p><strong>Activate</strong> picks the target every later screen uses. The <strong>Server</strong> drop-down in the header of Compose and Run switches it without coming back here — and is locked while a run is live.</p>
+        </div>
+      </div>
+      <div class="callout"><strong>Note.</strong> Connections are kept in your browser only; there is no server-side connection management yet.</div>
+      <div class="clips"><span>Screencasts</span>
+        <a href="screencasts/#A1"><i>A1</i>Add &amp; test</a>
+        <a href="screencasts/#A2"><i>A2</i>Auth &amp; failure states</a>
+        <a href="screencasts/#A3"><i>A3</i>Switch the active server</a>
+      </div>
+    </article>
+
+    <!-- ── 2 · Load ────────────────────────────────────────────────────────────────────────── -->
+    <article class="step" id="load" style="--c: var(--p-load)">
+      <div class="step-head"><span class="n">2</span><h2>Load</h2></div>
+      <p class="lead">Get a benchmark scenario onto the Compose canvas — four ways. Whichever you choose, you land on Compose with it loaded.</p>
+      <figure class="frame">
+        <video src="screencasts/media/B3-Load-GenerateFromDescription.mp4" poster="screencasts/media/B3-Load-GenerateFromDescription.jpg" muted loop playsinline controls preload="none" data-inview></video>
+        <figcaption>Generating a create / read / update / delete scenario from a plain-language description with Gemini.</figcaption>
+      </figure>
+      <h3>Four ways in</h3>
+      <div class="points">
+        <div class="point">
+          <h4>The scenario library</h4>
+          <p>A folder of scenario files, served as cards. It ships with demos — the <strong>Lifecycle showcase</strong>, a minimal CRUD lifecycle, three workload profiles (baseline, read-dominant, write-heavy), a persistence-latency probe, a repository purge and a load-shape showcase — and picks up anything you drop into the folder without a restart.</p>
+          <p>A file that fails to parse still shows up, as an unopenable card naming exactly what's wrong.</p>
+        </div>
+        <div class="point">
+          <h4>Generate from a description</h4>
+          <p>Describe the benchmark in plain language — or start from one of the examples — and an LLM writes the timeline. Every request it picks is a real catalogue pattern you can inspect and change.</p>
+          <p>Bring your own key for Hugging Face, OpenAI, Anthropic or Google Gemini. <strong>Check key</strong> lists the models the key may call and picks a small one; the key stays in your browser and goes straight to the provider.</p>
+        </div>
+        <div class="point">
+          <h4>Drop or pick a file</h4>
+          <p>A full scenario JSON document, or just a bare load timeline (up to 5 MB).</p>
+        </div>
+        <div class="point">
+          <h4>From a previous run</h4>
+          <p>Turns any archived run back into a new scenario — exactly the timeline it executed — so "run that again, but with one change" starts from what actually ran.</p>
+        </div>
+      </div>
+      <div class="clips"><span>Screencasts</span>
+        <a href="screencasts/#B1"><i>B1</i>Library</a>
+        <a href="screencasts/#B2"><i>B2</i>Add an AI provider</a>
+        <a href="screencasts/#B3"><i>B3</i>Generate from description</a>
+        <a href="screencasts/#B4"><i>B4</i>Drop a file</a>
+        <a href="screencasts/#B5"><i>B5</i>From a previous run</a>
+      </div>
+    </article>
+
+    <!-- ── 3 · Compose ─────────────────────────────────────────────────────────────────────── -->
+    <article class="step" id="compose" style="--c: var(--p-compose)">
+      <div class="step-head"><span class="n">3</span><h2>Compose</h2></div>
+      <p class="lead">The editor — and the screen where most of the work happens. A scenario is a set of <strong>tracks</strong>, each holding a sequence of <strong>loads</strong>: a shape over a time window, sending a weighted mix of requests.</p>
+      <figure class="frame">
+        <video src="screencasts/media/C1-Compose-ComposeTour.mp4" poster="screencasts/media/C1-Compose-ComposeTour.jpg" muted loop playsinline controls preload="none" data-inview></video>
+        <figcaption>The four areas of Compose: track canvas, load shape, request composition and request catalogue — plus the expected-requests overlay.</figcaption>
+      </figure>
+      <h3>What to look at</h3>
+      <div class="points">
+        <div class="point">
+          <h4>The track canvas</h4>
+          <p>Click an empty spot on a track to add a load; drag it along (it snaps to a 5-second grid) or stretch it by an edge. Tracks are added, renamed by double-click, recoloured, reordered by drag or arrows, and deleted.</p>
+        </div>
+        <div class="point">
+          <h4>Six load shapes</h4>
+          <p>Ramp, Constant, Sine, Bell, Burst and Individual. <strong>Burst</strong> holds a rate for a fixed 6-second slot; <strong>Individual</strong> sends exactly N requests as fast as possible within at most 6 seconds.</p>
+        </div>
+        <div class="point">
+          <h4>Request composition</h4>
+          <p>What a load sends: a weighted list of request patterns with a share bar. Double-click a request for its parameters — where identifiers come from (<em>created in scenario</em>, <em>existing on server</em>, a sequence, …), the payload, and a preview of the resulting request and expected status.</p>
+        </div>
+        <div class="point">
+          <h4>Request catalogue</h4>
+          <p>IDTA-01002 request shapes — create, read, update, delete and query against shells and submodels — searchable and filterable by operation and target. Authoring-only patterns say why they can't be added yet.</p>
+        </div>
+        <div class="point">
+          <h4>Expected requests overlay</h4>
+          <p>The request-rate curve the timeline will produce, overlaid or stacked per track — visible immediately, before anything runs.</p>
+        </div>
+        <div class="point">
+          <h4>Visual and Code are one document</h4>
+          <p>The Code view is not an export: it is byte for byte what a run executes. Edit the JSON and the timeline follows; a typo is flagged in place.</p>
+        </div>
+        <div class="point">
+          <h4>The header</h4>
+          <p>Rename, <strong>Upload</strong> and <strong>Download</strong> the timeline as JSON, and <strong>Edit with AI</strong> — one instruction applied to the whole timeline. <strong>Run</strong> opens the Run screen; it does not start anything by itself.</p>
+        </div>
+        <div class="point">
+          <h4>Keyboard shortcuts</h4>
+          <table class="keys">
+            <tr><td><kbd>Delete</kbd></td><td>remove the selected load</td></tr>
+            <tr><td><kbd>C</kbd> <kbd>P</kbd> <kbd>D</kbd></td><td>copy, paste, duplicate</td></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>shift 5 s (<kbd>Alt</kbd> 1 s, <kbd>Shift</kbd> 30 s)</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>deselect (an unsaved load is discarded)</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="callout"><strong>Exchange capture</strong> decides up front how much of each request and response a run keeps — capped at 64 KB, sampled, or complete — and can keep every error in full whatever the cap.</div>
+      <div class="clips"><span>Screencasts</span>
+        <a href="screencasts/#C1"><i>C1</i>Tour</a>
+        <a href="screencasts/#C2"><i>C2</i>Tracks</a>
+        <a href="screencasts/#C3"><i>C3</i>Loads &amp; shapes</a>
+        <a href="screencasts/#C4"><i>C4</i>Composition &amp; catalogue</a>
+        <a href="screencasts/#C5"><i>C5</i>Visual &amp; Code</a>
+        <a href="screencasts/#C6"><i>C6</i>Download &amp; upload</a>
+        <a href="screencasts/#C7"><i>C7</i>Exchange capture</a>
+        <a href="screencasts/#C8"><i>C8</i>Edit with AI</a>
+        <a href="screencasts/#C9"><i>C9</i>Light &amp; dark</a>
+      </div>
+    </article>
+
+    <!-- ── 4 · Run ─────────────────────────────────────────────────────────────────────────── -->
+    <article class="step" id="run" style="--c: var(--p-run)">
+      <div class="step-head"><span class="n">4</span><h2>Run</h2></div>
+      <p class="lead">Executes the composed timeline against the active connection, through k6, and streams the results back live. The timeline is compiled into small, readable k6 scripts — one per request type of each load, each runnable on its own.</p>
+      <figure class="frame">
+        <video src="screencasts/media/D2-Run-LiveRun.mp4" poster="screencasts/media/D2-Run-LiveRun.jpg" muted loop playsinline controls preload="none" data-inview></video>
+        <figcaption>A live run of the Lifecycle showcase against BaSyx (with a marked jump cut to the end).</figcaption>
+      </figure>
+      <h3>What to look at</h3>
+      <div class="points">
+        <div class="point">
+          <h4>Before you press Run</h4>
+          <p>Hover <strong>Run</strong> for the load-generator estimate — workers, CPU and memory, with a <em>Fits / Tight / Overloaded</em> verdict. <strong>Concrete plan</strong> shows the compiled, time-ordered request schedule without sending anything.</p>
+        </div>
+        <div class="point">
+          <h4>Live metrics</h4>
+          <p>Req/s, total, failed and p95 — plus a req/s sparkline and the error log — update about once a second, and stay in place when the run finishes. The timeline shows progress against the playhead.</p>
+        </div>
+        <div class="point">
+          <h4>Request / response log</h4>
+          <p>Every request's send and receive time, load, status, duration and capture state. Sort any column, filter by status, or click a load for its complete log. Click a row to open the literal request and response.</p>
+        </div>
+        <div class="point">
+          <h4>Stop, run again, reopen</h4>
+          <p>A run can be stopped at any time and keeps what it measured. <strong>Open previous execution</strong> reopens any archived run — results survive a backend restart, even though live run state does not (yet).</p>
+        </div>
+      </div>
+      <div class="callout"><strong>Dropped requests</strong> are requests the schedule called for that k6 never sent, because no worker was free at that moment. If a notice appears, Analyze shows which loads dropped them and when — what that means for the measurement is yours to judge.</div>
+      <div class="clips"><span>Screencasts</span>
+        <a href="screencasts/#D1"><i>D1</i>Estimate &amp; concrete plan</a>
+        <a href="screencasts/#D2"><i>D2</i>A live run</a>
+        <a href="screencasts/#D3"><i>D3</i>Requests &amp; responses</a>
+        <a href="screencasts/#D4"><i>D4</i>Stop &amp; reopen</a>
+      </div>
+    </article>
+
+    <!-- ── 5 · Analyze ─────────────────────────────────────────────────────────────────────── -->
+    <article class="step" id="analyze" style="--c: var(--p-analyze)">
+      <div class="step-head"><span class="n">5</span><h2>Analyze</h2></div>
+      <p class="lead">Turns one run's complete request record into a report. It opens on the run you just watched; <strong>Open previous execution</strong> picks any other.</p>
+      <figure class="frame">
+        <video src="screencasts/media/E2-Analyze-TimelineAsFilter.mp4" poster="screencasts/media/E2-Analyze-TimelineAsFilter.jpg" muted loop playsinline controls preload="none" data-inview></video>
+        <figcaption>Selecting loads and track heads on the timeline narrows every number on the page.</figcaption>
+      </figure>
+      <h3>What to look at</h3>
+      <div class="points">
+        <div class="point">
+          <h4>The timeline is the filter</h4>
+          <p>Click a load to add or remove it from the selection, or a track head to toggle all its loads. Unselected loads fade and everything above is recomputed over just the selected requests. <strong>Clear selection</strong> returns to the whole run.</p>
+        </div>
+        <div class="point">
+          <h4>Totals as an account</h4>
+          <p>Every scheduled request was either <em>sent</em> or <em>dropped</em>; every sent one <em>succeeded</em> or <em>failed</em>. Each share says what it is a share <em>of</em>. Throughput gives the mean over the active window and the peak second.</p>
+        </div>
+        <div class="point">
+          <h4>Latency as box plots</h4>
+          <p>On a log axis: box p25–p75, line at the median, ticks at p95 and p99, whiskers min to max — one row per load when several are selected. Every underlined term explains itself on hover.</p>
+        </div>
+        <div class="point">
+          <h4>Charts and tables</h4>
+          <ul>
+            <li>Throughput and latency over time, latency distribution, status codes</li>
+            <li><strong>By load</strong> and <strong>By operation</strong> — click a row to toggle that load</li>
+            <li><strong>Errors</strong> by signature, most frequent first; <strong>Dropped requests</strong> per load and operation</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout"><strong>Not collected (yet):</strong> the target server's own CPU and memory. Analyze reports what the client measured, nothing more.</div>
+      <div class="clips"><span>Screencasts</span>
+        <a href="screencasts/#E1"><i>E1</i>Reading a report</a>
+        <a href="screencasts/#E2"><i>E2</i>Timeline as filter</a>
+        <a href="screencasts/#E3"><i>E3</i>A saturated server</a>
+        <a href="screencasts/#E4"><i>E4</i>Compare runs</a>
+      </div>
+      <div class="next">
+        <a class="btn primary" href="screencasts/">Browse all screencasts</a>
+        <a class="btn" href="./#get-started">Try it yourself</a>
+      </div>
+    </article>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>貝殻 Kaigara — benchmarking for Asset Administration Shell servers.</span>
+    <nav>
+      <a href="./">Overview</a>
+      <a href="screencasts/">Screencasts</a>
+      <a href="https://github.com/stklik-org/Kaigara">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Highlight the section in view in the table of contents.
+  (function () {
+    var links = document.querySelectorAll(".toc a");
+    if (!("IntersectionObserver" in window) || !links.length) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove("on"); });
+        var a = byId[e.target.id]; if (a) a.classList.add("on");
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    document.querySelectorAll("article.step").forEach(function (s) { io.observe(s); });
+  })();
+</script>
+</body>
+</html>

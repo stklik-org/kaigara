@@ -1,0 +1,23 @@
+Kaigara (貝殻) — a standards-based benchmarking tool for Asset Administration Shell servers
+
+Copyright (C) 2026 Stefan Klikovits and Johannes Kepler University Linz (JKU)
+Author: Stefan Klikovits
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, version 3.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+Affero General Public License (the LICENSE file) for more details.
+
+Attribution: redistributions and derivative works must retain this NOTICE file and the copyright
+and author credit above (AGPL-3.0, sections 4, 5 and 7(b)). A user interface that displays
+appropriate legal notices must continue to name the original author.
+
+Third-party components keep their own licences:
+  - k6 (Grafana Labs, AGPL-3.0) is invoked as an external program, not distributed as part of the
+    source tree; the Docker images bundle its unmodified binary.
+  - The IDTA submodel templates and AAS schemas fetched by frontend/submodel-templates/refresh.sh,
+    and the normalized extract in backend/src/engines/k6/idta/templates.json, are published by the
+    Industrial Digital Twin Association under CC-BY-4.0.
+  - npm dependencies are listed in package-lock.json with their own licences.

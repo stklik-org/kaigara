@@ -1,0 +1,16 @@
+{
+  "name": "@kaigara/shared-types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Provisional domain types shared between the Kaigara frontend and backend (connections, scenarios, runs, analysis results). Not a finalized schema — see docs/architecture.md and docs/metamodel.png.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "schema:emit": "node scripts/emit-schema.ts",
+    "schema:check": "node scripts/emit-schema.ts --check"
+  }
+}

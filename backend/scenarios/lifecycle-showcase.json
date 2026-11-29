@@ -1,0 +1,357 @@
+{
+  "id": "lifecycle-showcase",
+  "name": "Lifecycle showcase (create, read, update, delete)",
+  "description": "20 shells and 20 submodels are created together, read back under a ramp and a long steady load, updated (PUT) in a sine wave and one short burst alongside the reads, then all deleted \u2014 a self-cleaning four-minute lifecycle across five load shapes.",
+  "phases": {
+    "preparation": [],
+    "preconditions": [],
+    "method": {
+      "totalDurationSeconds": 240,
+      "tracks": [
+        {
+          "id": "create",
+          "label": "Create",
+          "color": "#2977d6",
+          "loads": [
+            {
+              "id": "create-shells-and-submodels",
+              "startSeconds": 0,
+              "durationSeconds": 0,
+              "shape": {
+                "kind": "individual",
+                "requestCount": 40
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "create-shell",
+                    "operation": "create",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "shell"
+                    },
+                    "templateId": "create-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "sequence",
+                        "config": {
+                          "format": "AAS-life-<Num>"
+                        }
+                      },
+                      "payload": {
+                        "strategy": "standard",
+                        "config": {
+                          "thumbnail": false,
+                          "thumbnailSource": "existing",
+                          "derivedFrom": false,
+                          "derivedFromSource": "existing",
+                          "submodels": false,
+                          "submodelsSource": "existing",
+                          "submodelsMin": 1,
+                          "submodelsMax": 3
+                        }
+                      }
+                    },
+                    "mintId": {
+                      "format": "AAS-life-<Num>"
+                    }
+                  },
+                  {
+                    "id": "create-submodel",
+                    "operation": "create",
+                    "target": "submodel",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 512
+                    },
+                    "templateId": "create-submodel",
+                    "bindings": {
+                      "smId": {
+                        "strategy": "sequence",
+                        "config": {
+                          "format": "SM-life-<Num>"
+                        }
+                      },
+                      "payload": {
+                        "strategy": "size-target",
+                        "config": {
+                          "bytes": 512
+                        }
+                      }
+                    },
+                    "mintId": {
+                      "format": "SM-life-<Num>"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "label": "Read",
+          "color": "#1ba775",
+          "loads": [
+            {
+              "id": "read-ramp-up",
+              "startSeconds": 10,
+              "durationSeconds": 30,
+              "shape": {
+                "kind": "ramp",
+                "direction": "up",
+                "fromRatePerSec": 0,
+                "toRatePerSec": 40
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "read-shell",
+                    "operation": "read",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "read-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  },
+                  {
+                    "id": "read-submodel",
+                    "operation": "read",
+                    "target": "submodel",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "read-submodel",
+                    "bindings": {
+                      "smId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "read-steady",
+              "startSeconds": 40,
+              "durationSeconds": 140,
+              "shape": {
+                "kind": "constant",
+                "ratePerSec": 40
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "read-shell",
+                    "operation": "read",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "read-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  },
+                  {
+                    "id": "read-submodel",
+                    "operation": "read",
+                    "target": "submodel",
+                    "weight": 3,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "read-submodel",
+                    "bindings": {
+                      "smId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "update",
+          "label": "Update",
+          "color": "#eb6733",
+          "loads": [
+            {
+              "id": "update-wave",
+              "startSeconds": 50,
+              "durationSeconds": 90,
+              "shape": {
+                "kind": "sine",
+                "baseRatePerSec": 10,
+                "amplitudeRatePerSec": 6,
+                "direction": "rise"
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "update-submodel",
+                    "operation": "update",
+                    "target": "submodel",
+                    "weight": 3,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 1024
+                    },
+                    "templateId": "replace-submodel",
+                    "bindings": {
+                      "smId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      },
+                      "payload": {
+                        "strategy": "size-target",
+                        "config": {
+                          "bytes": 1024
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "update-shell",
+                    "operation": "update",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 0
+                    },
+                    "templateId": "replace-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      },
+                      "payload": {
+                        "strategy": "minimal",
+                        "config": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "update-burst",
+              "startSeconds": 160,
+              "durationSeconds": 0,
+              "shape": {
+                "kind": "spike",
+                "magnitudeRatePerSec": 60
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "update-submodel-burst",
+                    "operation": "update",
+                    "target": "submodel",
+                    "weight": 3,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 1024
+                    },
+                    "templateId": "replace-submodel",
+                    "bindings": {
+                      "smId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      },
+                      "payload": {
+                        "strategy": "size-target",
+                        "config": {
+                          "bytes": 1024
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "delete",
+          "label": "Delete",
+          "color": "#e34b4a",
+          "loads": [
+            {
+              "id": "delete-everything",
+              "startSeconds": 210,
+              "durationSeconds": 0,
+              "shape": {
+                "kind": "individual",
+                "requestCount": 40
+              },
+              "requests": {
+                "requests": [
+                  {
+                    "id": "delete-submodel",
+                    "operation": "delete",
+                    "target": "submodel",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "delete-submodel",
+                    "bindings": {
+                      "smId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  },
+                  {
+                    "id": "delete-shell",
+                    "operation": "delete",
+                    "target": "shell",
+                    "weight": 1,
+                    "generator": {
+                      "kind": "randomized",
+                      "sizeBytes": 256
+                    },
+                    "templateId": "delete-aas",
+                    "bindings": {
+                      "aasId": {
+                        "strategy": "created-in-scenario",
+                        "config": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "postconditions": [],
+    "cleanup": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@kaigara/backend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Kaigara orchestrator backend: connection probe, folder-backed scenario library, and timeline execution (compiled and run by the k6 engine adapter). See backend/README.md and docs/architecture.md.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "predev": "node ../scripts/ports.mjs 5174 backend",
+    "dev": "node --watch src/server.ts",
+    "prestart": "node ../scripts/ports.mjs 5174 backend",
+    "start": "node src/server.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:engine": "node --test --test-concurrency=1 \"test/engine/*.engine.ts\"",
+    "test:engine:smoke": "KAIGARA_ENGINE_SUITE=smoke node --test --test-concurrency=1 \"test/engine/*.engine.ts\"",
+    "typecheck": "tsc --noEmit",
+    "prestub-aas": "node ../scripts/ports.mjs 8081 stub-aas",
+    "stub-aas": "node src/devtools/stubAasServer.ts",
+    "try-timeline": "node src/devtools/tryTimeline.ts",
+    "idta:extract": "node src/devtools/extractIdtaTemplates.ts",
+    "payloads:generate": "node src/payloads/generateAttachmentSamples.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.0",
+    "@fastify/static": "^10.1.3",
+    "@fastify/swagger": "^9.8.1",
+    "@fastify/swagger-ui": "^6.1.1",
+    "@kaigara/shared-types": "*",
+    "fastify": "^5.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "openapi-types": "^12.1.3",
+    "tsx": "^4.19.0",
+    "typescript": "~6.0.2"
+  }
+}

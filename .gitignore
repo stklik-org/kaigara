@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Caches
+.cache/
+.vite/
+coverage/
+*.tmp
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Archived k6 run inputs (scripts, plans, ExecutionPlan.txt, request payloads).
+# One timestamped session folder per backend process — see backend/README.md, KAIGARA_LOG_DIR.
+k6-logs/
+
+# Attachment sample files: generated deterministically from ATTACHMENT_SAMPLES (shared-types) on
+# first use, or with `npm run payloads:generate -w backend` — ~60 MB of noise, not source.
+backend/payloads/attachments/*.png
+backend/payloads/attachments/*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+*.swp
+
+# Claude Code — machine-local settings, worktrees and personal skills
+.claude/
+
+# Vendored IDTA reference material (177 MB of upstream PDFs/AASX/schemas).
+# Reproducible from a clean checkout with frontend/submodel-templates/refresh.sh,
+# so only the scripts and the README are tracked.
+frontend/submodel-templates/*
+!frontend/submodel-templates/README.md
+!frontend/submodel-templates/refresh.sh
+!frontend/submodel-templates/index.py
+!frontend/submodel-templates/inventory.json
+
+# screencast recorder scratch (frames, test results)
+.screencast-tmp/

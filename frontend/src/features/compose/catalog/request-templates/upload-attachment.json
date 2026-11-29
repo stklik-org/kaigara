@@ -1,0 +1,41 @@
+{
+  "id": "upload-attachment",
+  "title": "Upload attachment",
+  "operation": "update",
+  "target": "submodel",
+  "execution": "engine",
+  "summary": "PUT file bytes onto a File element — the byte-heavy path of a real AAS workload.",
+  "endpoint": {
+    "method": "PUT",
+    "path": "/submodels/{smId}/submodel-elements/{path}/attachment",
+    "expect": [
+      204,
+      200
+    ],
+    "body": true
+  },
+  "parameters": [
+    {
+      "id": "smId",
+      "label": "Submodel",
+      "type": "submodel-identifier",
+      "bindsTo": "path.smId",
+      "strategies": [
+        "created-in-scenario",
+        "from-server"
+      ]
+    },
+    {
+      "id": "file",
+      "label": "File",
+      "type": "attachment",
+      "bindsTo": "body",
+      "strategies": [
+        "upload-payload"
+      ],
+      "default": "upload-payload"
+    }
+  ],
+  "notes": "Each request first adds a fresh File element to the submodel (an unmeasured setup POST), then uploads into it as multipart/form-data — so {path} is that element, not one you pick. Watch for 413 (payload too large) and 507 (storage exhausted): they are conformance findings, not latency.",
+  "kind": "request"
+}

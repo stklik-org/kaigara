@@ -1,0 +1,340 @@
+@startuml metamodel
+title Kaigara Scenario Metamodel\nScenario -> LoadTimeline -> Track -> Load -> LoadShape / RequestComposition -> RequestGenerator
+skinparam classAttributeIconSize 0
+scale 0.85
+skinparam wrapWidth 200
+skinparam shadowing false
+hide empty members
+
+package "Scenario" {
+  class Scenario {
+    id: string
+    name: string
+    description: string [0..1]
+    connectionId: string [0..1]
+    +toJSON(): ScenarioData
+    +{static} fromJSON(data): Scenario
+  }
+  note right of Scenario
+    `description` is one line saying what the scenario
+    measures. It lives in the document, so a file dropped
+    into the library folder describes itself on its card.
+  end note
+
+  interface ScenarioPhases {
+    preparation: PhaseStep[]
+    preconditions: PhaseStep[]
+    method: LoadTimeline
+    postconditions: PhaseStep[]
+    cleanup: PhaseStep[]
+  }
+
+  interface PhaseStep {
+    id: string
+    label: string
+    kind: string
+    config: map<string, any>
+  }
+  note bottom of PhaseStep
+    Preparation / Preconditions / Postconditions / Cleanup
+    are plain ordered lists of opaque steps, not part of the
+    polymorphic metamodel below. They are carried in the
+    document but not executed: the backend reports them
+    `skipped`. Only the `method` phase runs.
+  end note
+}
+
+package "Method timeline" {
+  class LoadTimeline {
+    totalDurationSeconds: number
+    tracks: Track[]
+    capture: ExchangeCapture [0..1]
+    +toJSON(): LoadTimelineData
+    +{static} fromJSON(data): LoadTimeline
+    +{static} empty(): LoadTimeline
+    +with(patch): LoadTimeline
+  }
+
+  class ExchangeCapture <<data>> {
+    mode: "capped" | "capped-sampled" | "complete"
+    storeAllErrors: boolean [0..1]
+  }
+  note right of ExchangeCapture
+    How much of each request/response body the
+    engine keeps for the Run screen's exchange view
+    (EXCHANGE_CAPTURE_CAP = 64 KB when capped).
+  end note
+
+  class Track {
+    id: string
+    label: string
+    color: string [0..1]
+    loads: Load[]
+    +toJSON(): TrackData
+    +{static} fromJSON(data): Track
+    +with(patch): Track
+  }
+  note bottom of Track
+    Organizational only: a Track is not tied to one
+    LoadShapeKind. Each Load carries its own shape.
+
+    `color` is literal hex and part of the **document**,
+    so a scenario looks the same wherever it is opened.
+    Handed out by `assignTrackColors` from
+    TRACK_COLOR_PALETTE (trackPalette.ts).
+  end note
+
+  class Load {
+    id: string
+    startSeconds: number
+    durationSeconds: number
+    +toJSON(): LoadData
+    +{static} fromJSON(data): Load
+    +with(patch): Load
+  }
+  note bottom of Load
+    One scheduled occurrence: a rate curve (LoadShape)
+    paired with what it sends (RequestComposition).
+    Instantaneous shapes carry durationSeconds = 0.
+  end note
+}
+
+package "Load shape (polymorphic rate curve)" {
+  abstract class LoadShape {
+    {abstract} kind: LoadShapeKind
+    {abstract} label: string
+    {abstract} instantaneous: boolean
+    +{abstract} rateAt(elapsedSeconds, durationSeconds): number
+    +{abstract} toJSON(): LoadShapeData
+    +{static} fromJSON(data): LoadShape
+  }
+  note top of LoadShape
+    `rateAt()` is the **single** definition of a shape's
+    request rate: the Compose overlay chart and the k6
+    compiler both sample it, so neither has a per-kind
+    switch and the preview cannot disagree with the run.
+
+    INSTANTANEOUS_WINDOW_SECONDS (= 6) is the window
+    Spike/Individual are spread over.
+
+    Narrow with `instanceof`, not `kind === "..."`.
+  end note
+
+  class RampShape {
+    kind = "ramp"
+    direction: "up" | "down"
+    fromRatePerSec: number
+    toRatePerSec: number
+  }
+  class ConstantShape {
+    kind = "constant"
+    ratePerSec: number
+  }
+  class SpikeShape {
+    kind = "spike"
+    instantaneous = true
+    magnitudeRatePerSec: number
+  }
+  class SineShape {
+    kind = "sine"
+    baseRatePerSec: number
+    amplitudeRatePerSec: number
+    direction: "rise" | "fall"
+  }
+  class BellShape {
+    kind = "bell"
+    peakRatePerSec: number
+  }
+  class IndividualShape {
+    kind = "individual"
+    instantaneous = true
+    requestCount: number
+  }
+
+  LoadShape <|-- RampShape
+  LoadShape <|-- ConstantShape
+  LoadShape <|-- SpikeShape
+  LoadShape <|-- SineShape
+  LoadShape <|-- BellShape
+  LoadShape <|-- IndividualShape
+}
+
+package "Request composition" {
+  class RequestComposition {
+    requests: RequestSpec[]
+    +totalWeight(): number
+    +toJSON(): RequestCompositionData
+    +{static} fromJSON(data): RequestComposition
+    +{static} empty(): RequestComposition
+  }
+
+  class RequestSpec {
+    id: string
+    operation: RequestOperation
+    target: RequestTargetEntity
+    weight: number
+    templateId: string [0..1]
+    bindings: map<string, ParameterBinding> [0..1]
+    idPool: RequestIdPool [0..1]
+    references: RequestReference [0..1]
+    mintId: RequestMintId [0..1]
+    +toJSON(): RequestSpecData
+    +{static} fromJSON(data): RequestSpec
+  }
+  note bottom of RequestSpec
+    `weight` is a relative share against the sibling specs
+    of the same Load (need not sum to 100). The k6 compiler
+    turns each spec into its own script at that share of
+    the Load's rate.
+
+    `operation`/`target`/`generator` are the executable
+    truth; `templateId`/`bindings` record which catalogue
+    card the spec was picked from, so the editor can reopen
+    it. Optional fields are omitted from toJSON when unset.
+  end note
+
+  enum RequestOperation {
+    create
+    read
+    update
+    delete
+    query
+  }
+
+  enum RequestTargetEntity {
+    shell
+    submodel
+  }
+
+  class RequestIdPool <<data>> {
+    source: "created" | "server"
+    maxIds: number [0..1]
+    onEmpty: "warn" | "fail" [0..1]
+  }
+  class RequestReference <<data>> {
+    target: RequestTargetEntity
+    count: number
+  }
+  class RequestMintId <<data>> {
+    format: string  // contains <Num> once
+  }
+  class ParameterBinding <<data>> {
+    strategy: string
+    config: map<string, any> [0..1]
+  }
+}
+
+package "Request payload generation (polymorphic)" {
+  abstract class RequestGenerator {
+    {abstract} kind: RequestGeneratorKind
+    {abstract} label: string
+    +{abstract} toJSON(): RequestGeneratorData
+    +{static} fromJSON(data): RequestGenerator
+  }
+  note top of RequestGenerator
+    Mirrors the LoadShape pattern (kind discriminant +
+    concrete subclasses). Neither has a `.with()`: patch
+    them through `patchShape` / `patchGenerator`
+    (compose/timeline/modelFactories.ts), which round-trip
+    via toJSON/fromJSON. Never object-spread an instance.
+  end note
+
+  class RandomizedGenerator {
+    kind = "randomized"
+    sizeBytes: number
+    sizeBytesPool: number[] [0..1]
+  }
+  class ExactGenerator {
+    kind = "exact"
+    value: string
+  }
+  class MutateGenerator {
+    kind = "mutate"
+    baseValue: string
+    mutationRatePercent: number
+  }
+  class ShellGenerator {
+    kind = "shell"
+    thumbnail: {source} [0..1]
+    derivedFrom: {source} [0..1]
+    submodels: {min, max, source} [0..1]
+  }
+  class IdtaTemplateGenerator {
+    kind = "idta-template"
+    templates: InstantiableIdtaTemplate[]
+    variation: "identifiers-only" | "realistic" | "maximal" [0..1]
+    optionalElements: "omit" | "sampled" | "include" [0..1]
+  }
+  class AttachmentGenerator {
+    kind = "attachment"
+    files: string[]
+  }
+
+  RequestGenerator <|-- RandomizedGenerator
+  RequestGenerator <|-- ExactGenerator
+  RequestGenerator <|-- MutateGenerator
+  RequestGenerator <|-- ShellGenerator
+  RequestGenerator <|-- IdtaTemplateGenerator
+  RequestGenerator <|-- AttachmentGenerator
+
+  note bottom of ExactGenerator
+    Sent **verbatim**, including an id that may not
+    match the URL: the negative-testing escape hatch.
+  end note
+  note bottom of IdtaTemplateGenerator
+    A real instance of a published IDTA submodel
+    template, built per request (submodels only).
+  end note
+  note bottom of AttachmentGenerator
+    Multipart upload of generated PNG/PDF samples
+    (ATTACHMENT_SAMPLES); only on update of a submodel.
+  end note
+}
+
+class ServerConnection <<(C,#cccccc) external>> {
+  id: string
+  baseUrl: string
+  headers: map<string, string> [0..1]
+  oauth2: OAuth2ClientCredentials [0..1]
+  ...
+}
+note bottom of ServerConnection
+  Not part of the scenario document; shown for context.
+  See packages/shared-types/src/connection.ts.
+end note
+
+Scenario "1" *-- "1" ScenarioPhases : phases
+ScenarioPhases "1" o-- "*" PhaseStep : preparation / preconditions /\npostconditions / cleanup
+ScenarioPhases "1" *-- "1" LoadTimeline : method
+
+LoadTimeline "1" *-- "0..1" ExchangeCapture : capture
+LoadTimeline "1" *-- "*" Track : tracks
+Track "1" *-- "*" Load : loads
+Load "1" *-- "1" LoadShape : shape
+Load "1" *-- "1" RequestComposition : requests
+
+RequestComposition "1" *-- "*" RequestSpec : requests
+RequestSpec --> RequestOperation : operation
+RequestSpec --> RequestTargetEntity : target
+RequestSpec "1" *-- "1" RequestGenerator : generator
+RequestSpec *-- "0..1" RequestIdPool
+RequestSpec *-- "0..1" RequestReference
+RequestSpec *-- "0..1" RequestMintId
+RequestSpec *-- "*" ParameterBinding
+
+Scenario ..> ServerConnection : connectionId (reference)
+
+legend bottom
+  All of the above lives in **packages/shared-types/src**, imported unchanged by the
+  frontend and the backend.
+  ==
+  Reading an untrusted document goes through **parseScenarioDocument** (scenarioDocument.ts)
+  or **parseLoadTimeline** (loadTimelineValidation.ts), never `fromJSON` directly: the
+  constructors only guard the polymorphic `kind` discriminants.
+  ==
+  Adding a field means touching four places, in order: the class + its toJSON/fromJSON ->
+  loadTimelineSchema.ts (then `npm run schema:emit`) -> loadTimelineValidation.ts ->
+  backend/src/engines/k6/compileTimeline.ts (if the engine should act on it).
+endlegend
+
+@enduml

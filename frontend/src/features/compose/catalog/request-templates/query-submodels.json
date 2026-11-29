@@ -1,0 +1,34 @@
+{
+  "id": "query-submodels",
+  "title": "Query submodels",
+  "operation": "query",
+  "target": "submodel",
+  "execution": "authoring",
+  "addDisabled": true,
+  "addDisabledReason": "The IDTA Query API ($query) is authoring-only — the engine has no executor for it yet.",
+  "summary": "POST /submodels/$query with an IDTA-01002 $condition.",
+  "endpoint": {
+    "method": "POST",
+    "path": "/submodels/$query",
+    "expect": [
+      200
+    ],
+    "body": true
+  },
+  "parameters": [
+    {
+      "id": "condition",
+      "label": "Condition",
+      "type": "query-condition",
+      "bindsTo": "body.$condition"
+    },
+    {
+      "id": "pageSize",
+      "label": "Page size",
+      "type": "page-size",
+      "bindsTo": "body.limit"
+    }
+  ],
+  "notes": "Not every server implements the Query API. Set a fallback, or the run reports 501s as failures.",
+  "kind": "request"
+}

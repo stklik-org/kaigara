@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaigara — AAS Server Benchmarking</title>
+<meta name="description" content="Kaigara is a generic, standards-based benchmarking tool for Asset Administration Shell (AAS) servers: compose a load timeline, run it through k6, and analyse every request.">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<style>
+  .hero { padding: 64px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; letter-spacing: -.025em; margin: 14px 0 18px; }
+  .hero h1 .accent { color: var(--accent); }
+  .hero p.lede { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero .note { margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .hero .frame video { aspect-ratio: 16 / 9; }
+  .name-note { font-size: 14px; color: var(--muted); }
+  .name-note b { color: var(--ink); font-weight: 600; }
+
+  /* the five phases */
+  .phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: phase; }
+  .phase { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; text-decoration: none; color: inherit; box-shadow: var(--shadow); transition: transform .15s ease, border-color .15s ease; }
+  .phase:hover { transform: translateY(-2px); border-color: var(--c); }
+  .phase .shot { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #fff; }
+  .phase .shot img { width: 100%; transform: scale(1.7); transform-origin: 0 0; }
+  .phase .body { padding: 14px 16px 16px; }
+  .phase .num { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .phase .num::before { counter-increment: phase; content: counter(phase); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
+    background: var(--c); color: #fff; font-size: 12px; letter-spacing: 0; }
+  .phase p { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+
+  /* split rows */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+  .split + .split { margin-top: 72px; }
+  .split.flip > :first-child { order: 2; }
+  .split h3 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; letter-spacing: -.01em; margin: 10px 0 12px; }
+  .split p { color: var(--muted); margin: 0 0 14px; }
+  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .ticks li { position: relative; padding-left: 26px; font-size: 15.5px; }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: .45em; width: 14px; height: 8px; border-left: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(-45deg); }
+
+  /* status */
+  .status { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .status .card h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; }
+  .status ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  .status li { margin: 4px 0; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+
+  /* get started */
+  .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .steps li { position: relative; padding-left: 44px; }
+  .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 999px;
+    display: grid; place-items: center; background: var(--chip); color: var(--accent); font-weight: 700; font-size: 14px; }
+  .steps h4 { margin: 2px 0 4px; font-size: 16px; }
+  .steps p { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+
+  .cta { text-align: center; }
+  .cta h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 12px; letter-spacing: -.015em; }
+  .cta p { color: var(--muted); margin: 0 auto 24px; max-width: 560px; }
+  .cta .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .hero .wrap, .split, .start { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .split.flip > :first-child { order: 0; }
+    .phases { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .status { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-6 0-11 5-12 12-.4 2.6 1.7 5 4.4 5h15.2c2.7 0 4.8-2.4 4.4-5C27 9 22 4 16 4Z" fill="var(--accent)"/><path d="M16 5v15M11 6.5 13 20M21 6.5 19 20M7 10l5 10M25 10l-5 10" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><rect x="11" y="21" width="10" height="5" rx="2" fill="var(--accent)"/></svg>Kaigara <span class="kanji">貝殻</span></a>
+    <a class="link" href="./" aria-current="page">Overview</a>
+    <a class="link" href="walkthrough.html">Walkthrough</a>
+    <a class="link" href="screencasts/">Screencasts</a>
+    <a class="link" href="https://github.com/stklik-org/Kaigara">GitHub</a>
+    <span class="spacer"></span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="chip">Open source · AGPL-3.0</span>
+      <h1>Benchmark <span class="accent">AAS servers</span> with scenarios you can reuse.</h1>
+      <p class="lede">Kaigara points at any IDTA-01002 server, lets you compose a load timeline visually or as JSON, executes it through k6, and turns every single request into a report you can narrow down to one load.</p>
+      <div class="actions">
+        <a class="btn primary" href="screencasts/#walkthrough"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Watch the 2-minute demo</a>
+        <a class="btn" href="#get-started">Run it with Docker</a>
+      </div>
+      <p class="note name-note"><b>貝殻 kaigara</b> — "seashell": a small nod to the Administration <i>Shell</i> it benchmarks.</p>
+    </div>
+    <figure class="frame" style="margin:0">
+      <video src="screencasts/media/W-Walkthrough-KaigaraInTwoMinutes.mp4" poster="assets/hero-poster.jpg" controls preload="none" playsinline></video>
+      <figcaption>Kaigara in two minutes — a create/read/update/delete lifecycle against Eclipse BaSyx, from connection to analysis.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="block alt" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Five steps, always in the same order.</h2>
+      <p>One pill navigation takes you from a server address to a report. Each step is a screen — click one to read about it in the walkthrough.</p>
+    </div>
+    <div class="phases">
+      <a class="phase" href="walkthrough.html#connect" style="--c: var(--p-connect)">
+        <div class="shot"><img src="screencasts/media/A1-Connect-AddAndTestConnection.jpg" alt="Connect screen with a tested BaSyx connection" loading="lazy"></div>
+        <div class="body"><span class="num">Connect</span><p>Add servers, probe their advertised conformance profiles, pick the active target.</p></div>
+      </a>
+      <a class="phase" href="walkthrough.html#load" style="--c: var(--p-load)">
+        <div class="shot"><img src="screencasts/media/B1-Load-OpenFromLibrary.jpg" alt="Load screen with the scenario library" loading="lazy"></div>
+        <div class="body"><span class="num">Load</span><p>Start from the library, a file, a previous run — or describe it in plain language.</p></div>
+      </a>
+      <a class="phase" href="walkthrough.html#compose" style="--c: var(--p-compose)">
+        <div class="shot"><img src="screencasts/media/C3-Compose-Loads.jpg" alt="Compose screen with tracks and loads" loading="lazy"></div>
+        <div class="body"><span class="num">Compose</span><p>Tracks of loads, six load shapes, weighted request mixes — visually or as JSON.</p></div>
+      </a>
+      <a class="phase" href="walkthrough.html#run" style="--c: var(--p-run)">
+        <div class="shot"><img src="screencasts/media/D2-Run-LiveRun.jpg" alt="Run screen during a live run" loading="lazy"></div>
+        <div class="body"><span class="num">Run</span><p>Compiled to readable k6 scripts, executed, and streamed back live.</p></div>
+      </a>
+      <a class="phase" href="walkthrough.html#analyze" style="--c: var(--p-analyze)">
+        <div class="shot"><img src="screencasts/media/E1-Analyze-ReadingARunReport.jpg" alt="Analyze screen with totals and latency box plots" loading="lazy"></div>
+        <div class="body"><span class="num">Analyze</span><p>Totals, percentiles and charts — recomputed for whichever loads you select.</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Features</span>
+      <h2>Built around the standard, not around one server.</h2>
+      <p>Everything Kaigara sends is an IDTA-01002 API call, so the same scenario benchmarks any compliant implementation — and the results stay comparable.</p>
+    </div>
+
+    <div class="split">
+      <div>
+        <span class="chip">Compose</span>
+        <h3>A load timeline you can see — and read as JSON.</h3>
+        <p>A scenario is a set of tracks, each a sequence of loads. Every load has a shape and a weighted mix of request patterns picked from an IDTA-01002 catalogue.</p>
+        <ul class="ticks">
+          <li>Six load shapes: ramp, constant, sine, bell, burst and individual requests</li>
+          <li>Drag, stretch and reorder on a snapping canvas; an overlay previews the request rate before anything runs</li>
+          <li>The Code view is the same document byte for byte — edit either, the other follows</li>
+          <li>Identifiers created earlier in the scenario are read, updated and deleted later — no guessing at run time</li>
+        </ul>
+      </div>
+      <figure class="frame" style="margin:0">
+        <video src="screencasts/media/C3-Compose-Loads.mp4" poster="screencasts/media/C3-Compose-Loads.jpg" muted loop playsinline preload="none" data-inview></video>
+      </figure>
+    </div>
+
+    <div class="split flip">
+      <div>
+        <span class="chip">Run</span>
+        <h3>Readable k6 scripts, executed and streamed live.</h3>
+        <p>A timeline compiles into small k6 scripts — one per request type of each load, each runnable on its own — scheduled by a thin <code>main.js</code>. You see the plan before a single request is sent.</p>
+        <ul class="ticks">
+          <li>Load-generator estimate on hover: will this machine keep up?</li>
+          <li>Concrete plan: the compiled, time-ordered request schedule</li>
+          <li>Live req/s, totals, failures and p95; a sortable request/response log</li>
+          <li>The literal request and response of any captured exchange</li>
+        </ul>
+      </div>
+      <figure class="frame" style="margin:0">
+        <video src="screencasts/media/D3-Run-InspectRequestsAndResponses.mp4" poster="screencasts/media/D3-Run-InspectRequestsAndResponses.jpg" muted loop playsinline preload="none" data-inview></video>
+      </figure>
+    </div>
+
+    <div class="split">
+      <div>
+        <span class="chip">Analyze</span>
+        <h3>The timeline is the filter.</h3>
+        <p>Every request of a run is on record. Click a load or a track and every number on the page — totals, throughput, percentiles, status codes — is recomputed for just those requests.</p>
+        <ul class="ticks">
+          <li>An honest account: scheduled = sent + dropped; sent = succeeded + failed</li>
+          <li>Latency box plots per load (p25–p75, median, p95, p99, min–max)</li>
+          <li>Throughput and latency over time, distribution, errors by signature</li>
+          <li>Reopen any archived run — even from before a backend restart</li>
+        </ul>
+      </div>
+      <figure class="frame" style="margin:0">
+        <video src="screencasts/media/E2-Analyze-TimelineAsFilter.mp4" poster="screencasts/media/E2-Analyze-TimelineAsFilter.jpg" muted loop playsinline preload="none" data-inview></video>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="more">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">And also</span>
+      <h2>The details that make results trustworthy.</h2>
+    </div>
+    <div class="grid three">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Standards-only connection probe</h3>
+        <p>Test asks the server for its Service Description and shows the conformance profiles it actually advertises. Reachable-but-silent is its own state, not a green tick.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>AI assist, your own key</h3>
+        <p>Generate a scenario from a description, or edit a timeline with one instruction — via Hugging Face, OpenAI, Anthropic or Gemini. The key stays in your browser.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v4H4zM4 11h16v4H4zM4 17h10v2H4z"/></svg></div>
+        <h3>A scenario library that's just a folder</h3>
+        <p>Drop JSON files in and they appear as cards — including realistic workload profiles and a self-cleaning CRUD lifecycle. A broken file shows exactly what's wrong.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+        <h3>Exchange capture you control</h3>
+        <p>Keep request and response bodies capped at 64 KB, sampled, or complete — and every error in full, whatever the cap.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/><path d="m8 9 2 2-2 2M12 13h4"/></svg></div>
+        <h3>Headless, through Swagger</h3>
+        <p>The orchestrator's whole API is browsable and executable at <code>/swagger</code> — run a library scenario or a JSON file without the UI.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+        <h3>One container, pinned engine</h3>
+        <p>UI, orchestrator and k6 in one image for amd64 and arm64. The k6 version is pinned, because it is part of every number the tool produces.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="get-started">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Get started</span>
+      <h2>Docker, and nothing else.</h2>
+      <p>Every push to <code>main</code> publishes a ready-made image with the orchestrator, the k6 engine and the built UI.</p>
+    </div>
+    <div class="start">
+      <ol class="steps">
+        <li>
+          <h4>Start Kaigara</h4>
+          <p>The demo scenarios are built in; there is nothing to configure. Ctrl-C stops it.</p>
+          <div class="codeblock"><button class="copy" type="button" data-copy-target="cmd-run">Copy</button><pre id="cmd-run">docker run --rm -p 5174:5174 ghcr.io/stklik-org/kaigara:latest</pre></div>
+        </li>
+        <li>
+          <h4>Open the UI</h4>
+          <p>Go to <code>http://localhost:5174</code>. The API and Swagger UI answer on the same port.</p>
+        </li>
+        <li>
+          <h4>Point it at a server</h4>
+          <p>Use an address the <em>container</em> can reach — a server on your own machine is <code>http://host.docker.internal:&lt;port&gt;</code>, never <code>localhost</code>.</p>
+        </li>
+      </ol>
+      <div class="card">
+        <h3 style="margin-top:0">No AAS server at hand?</h3>
+        <p style="margin-bottom:14px">The same image carries a stub AAS server — good for seeing the tool work, not for measuring (it shares the machine's CPU with the load generator).</p>
+        <div class="codeblock"><button class="copy" type="button" data-copy-target="cmd-stub">Copy</button><pre id="cmd-stub">docker network create kaigara
+docker run -d --rm --name stub-aas --network kaigara -e PORT=8081 \
+  ghcr.io/stklik-org/kaigara:latest node backend/src/devtools/stubAasServer.ts
+docker run --rm -p 5174:5174 --network kaigara ghcr.io/stklik-org/kaigara:latest</pre></div>
+        <p style="margin-top:12px">Then connect to <code>http://stub-aas:8081/api/v3</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="status">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Status</span>
+      <h2>A prototype with a real spine.</h2>
+      <p>Connecting, composing, executing and analysing are real today. Everything around that spine is still taking shape.</p>
+    </div>
+    <div class="status">
+      <div class="card">
+        <h3><span class="dot" style="background:#1ba775"></span>Real today</h3>
+        <ul>
+          <li>Standards-only connection probe and conformance profiles</li>
+          <li>Scenario library, file import, AI-assisted generation and editing</li>
+          <li>Visual + JSON timeline editor with an IDTA-01002 request catalogue</li>
+          <li>Execution through k6 with live metrics and a full request record</li>
+          <li>Analysis per load, and an on-disk run archive</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:#c68701"></span>Not yet</h3>
+        <ul>
+          <li>Preparation, pre/postcondition and cleanup phases (reported as <em>skipped</em>)</li>
+          <li>Saving scenarios back to the library</li>
+          <li>Persistent live-run history (runs are held in memory; the archive survives)</li>
+          <li>Correlating results with the server's CPU and memory</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block cta">
+  <div class="wrap narrow">
+    <h2>See every feature in action.</h2>
+    <p>Twenty-five short screencasts — one for each feature of each screen — plus the two-minute walkthrough.</p>
+    <div class="actions">
+      <a class="btn primary" href="screencasts/">Browse the screencasts</a>
+      <a class="btn" href="walkthrough.html">Read the walkthrough</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>貝殻 Kaigara — benchmarking for Asset Administration Shell servers.</span>
+    <nav>
+      <a href="walkthrough.html">Walkthrough</a>
+      <a href="screencasts/">Screencasts</a>
+      <a href="https://github.com/stklik-org/Kaigara">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
